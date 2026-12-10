@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistem Pengurusan Hafazan Al-Quran – Juzuk 30</title>
+<meta name="claude:search" content="Aplikasi web peribadi untuk merekod dan memantau hafazan 37 surah Juzuk 30 (An-Naba' hingga An-Nas). Anda menanda status hafazan, merekod kesalahan tajwid, menilai kualiti bacaan, menjadualkan murajaah, mencatat rekod harian dan melihat laporan bergraf. Reka bentuk minimalis hijau zamrud, putih dan beige dengan sidebar. Juga dikenali sebagai tracker hafazan atau pengurus murajaah Al-Quran.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --em:#0f6b4f; --em-d:#0a4a37; --em-l:#e3f1ea; --em-m:#2e9e6b;
+  --beige:#f6f0e3; --beige-d:#e9dfc8; --gold:#b8892b; --gold-l:#f3e7c6;
+  --ink:#1d2b26; --mut:#5d6d66; --line:#e4dccb; --card:#fff; --bg:#faf7f0;
+  --red:#c2452d; --amber:#d69a1c; --r:14px;
+  --sh:0 1px 2px rgba(15,60,45,.06),0 4px 14px rgba(15,60,45,.05);
+  --f:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --ar:'Amiri','Scheherazade New','Traditional Arabic','Noto Naskh Arabic',serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--f);color:var(--ink);background:var(--bg);font-size:15px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0;line-height:1.25}
+a{color:var(--em)}
+.app{display:flex;min-height:100vh}
+aside#side{width:248px;flex:none;background:var(--em-d);color:#e6f2ec;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:18px 12px;
+  background-image:radial-gradient(circle at 100% 0,rgba(201,162,75,.16),transparent 45%);z-index:40;overflow-y:auto}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 18px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:12px}
+.brand .logo{width:40px;height:40px;border-radius:12px;background:var(--gold-l);color:var(--em-d);display:grid;place-items:center;font-family:var(--ar);font-size:24px;font-weight:700}
+.brand b{display:block;font-size:14px;line-height:1.2}.brand small{opacity:.7;font-size:12px}
+nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:#d4e6dd;text-decoration:none;font-weight:500;margin-bottom:2px}
+nav a:hover{background:rgba(255,255,255,.08)}
+nav a.on{background:var(--beige);color:var(--em-d);font-weight:600}
+nav a .bdg{margin-left:auto;background:var(--gold);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;font-weight:600}
+.side-foot{margin-top:auto;font-size:12px;opacity:.65;padding:10px 8px 0}
+.main{flex:1;min-width:0}
+header.top{display:flex;align-items:center;gap:12px;padding:14px 28px;border-bottom:1px solid var(--line);background:rgba(250,247,240,.92);backdrop-filter:blur(6px);position:sticky;top:0;z-index:30}
+header.top h1{font-size:20px;flex:1}
+header.top .date{color:var(--mut);font-size:13px}
+#menuBtn{display:none}
+main#view{padding:24px 28px 60px;max-width:1280px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:500;font-size:14px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn:hover{border-color:var(--em);color:var(--em)}
+.btn.pri{background:var(--em);border-color:var(--em);color:#fff}.btn.pri:hover{background:var(--em-d);color:#fff}
+.btn.dng{color:var(--red)}.btn.dng:hover{border-color:var(--red);color:var(--red)}
+.btn.sm{padding:4px 9px;font-size:13px;border-radius:8px}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.dngf{background:var(--red);border-color:var(--red);color:#fff}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.sp{flex:1}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g6{grid-template-columns:repeat(6,minmax(0,1fr))}.g21{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--sh);min-width:0}
+.card h2{font-size:16px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card h2 small{font-weight:400;color:var(--mut);font-size:13px}
+.sub{color:var(--mut);font-size:13px}
+.hello{margin-bottom:18px}.hello h2{font-size:24px}.hello p{margin:4px 0 0;color:var(--mut)}
+.stat{padding:14px 16px}.stat .n{font-size:28px;font-weight:700;color:var(--em-d);line-height:1.1}.stat .l{font-size:13px;color:var(--mut);margin-top:4px}
+.stat.hl{background:var(--em);color:#fff;border-color:var(--em)}.stat.hl .n,.stat.hl .l{color:#fff}
+.bar{height:10px;background:var(--beige-d);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--em-m);border-radius:99px;transition:width .4s}
+.bar.big{height:16px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600;background:var(--beige);color:var(--em-d)}
+.tag.r{background:#e3f1ea;color:#0a6b3f}.tag.s{background:#fbefcf;color:#8a6200}.tag.x{background:#f8dfd8;color:#a3321c}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut)}.legend span{display:inline-flex;align-items:center;gap:6px}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:5px}
+.map a{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:600;text-decoration:none}
+.map a:hover{outline:2px solid var(--ink);outline-offset:1px}
+.alert{border-radius:12px;padding:12px 16px;margin-bottom:16px;background:var(--gold-l);border:1px solid #e6d29b;color:#5c4510;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.alert.err{background:#fbe6e0;border-color:#efb7a9;color:#7a2512}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-weight:600;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:8px 10px;border-bottom:1px solid var(--line)}
+.tbl td{padding:10px;border-bottom:1px solid #f0e9d9;vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tw{overflow-x:auto}
+.act{display:flex;gap:4px;justify-content:flex-end;flex-wrap:nowrap}
+.empty{text-align:center;color:var(--mut);padding:26px 10px;font-size:14px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.filters input,.filters select,.fld input,.fld select,.fld textarea,.inp{border:1px solid #d9cfb8;background:#fff;border-radius:10px;padding:9px 12px;min-width:0}
+.filters input[type=search]{flex:1;min-width:180px}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--em-m);outline-offset:1px}
+.scards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.sc{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:8px;border-top:4px solid var(--c,#999)}
+.sc .top{display:flex;gap:10px;align-items:center}
+.sc .num{width:30px;height:30px;border-radius:9px;background:var(--beige);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--em-d);flex:none}
+.sc .nm{font-weight:600;line-height:1.2}.sc .nm a{color:inherit;text-decoration:none}.sc .nm a:hover{color:var(--em)}
+.ar{font-family:var(--ar);direction:rtl;font-size:24px;line-height:1.3;margin-left:auto;color:var(--em-d)}
+.sc .meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mut)}
+.sc select{width:100%;border:1px solid #d9cfb8;border-radius:8px;padding:6px 8px;font-size:13px;background:#fff}
+.dh{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.dh .big{font-family:var(--ar);font-size:48px;line-height:1.2;color:var(--em-d)}
+.sbtns{display:flex;flex-wrap:wrap;gap:8px}
+.sbtn{border:2px solid var(--c);background:#fff;color:var(--c);border-radius:99px;padding:6px 14px;font-weight:600;font-size:13px;cursor:pointer}
+.sbtn.on{background:var(--c);color:#fff}
+.sec{margin-top:18px}
+.sec>.row{margin-bottom:10px}.sec h2{font-size:17px}
+.note{white-space:pre-wrap;color:#33433c;font-size:13.5px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .h{font-size:12px;text-align:center;color:var(--mut);font-weight:600;padding:4px 0}
+.cal button{aspect-ratio:1.15;border:1px solid transparent;border-radius:10px;background:#faf7f0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14px;min-height:42px}
+.cal button:hover{border-color:var(--em)}
+.cal button.today{border-color:var(--gold);font-weight:700}
+.cal button.sel{background:var(--em);color:#fff}
+.cal button.o{visibility:hidden}
+.cal .dots{display:flex;gap:3px;height:7px}.cal .dots i{width:6px;height:6px;border-radius:50%;background:var(--em-m)}.cal .dots i.g{background:var(--gold)}
+.cal button.sel .dots i{background:#fff}.cal button.sel .dots i.g{background:var(--gold-l)}
+.rate{display:flex;gap:6px}
+.rate button{width:38px;height:38px;border-radius:10px;border:1px solid #d9cfb8;background:#fff;cursor:pointer;font-weight:600}
+.rate button.on{background:var(--em);border-color:var(--em);color:#fff}
+.mini{display:flex;gap:3px;align-items:flex-end;height:22px}.mini i{width:7px;background:var(--em-m);border-radius:2px;display:block}
+.hb{display:grid;grid-template-columns:minmax(90px,150px) 1fr auto;gap:10px;align-items:center;margin:7px 0;font-size:13.5px}
+.hb .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .bar{height:12px}
+.ch svg{width:100%;height:auto;display:block}.ch text{font-family:var(--f);fill:#5d6d66;font-size:10.5px}
+.tabsn{display:flex;gap:6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:6px 14px;cursor:pointer;font-size:13px;font-weight:500}.seg button.on{background:var(--em);color:#fff}
+#modal .back{position:fixed;inset:0;background:rgba(10,40,30,.45);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow-y:auto;z-index:100}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:640px;box-shadow:0 20px 60px rgba(0,0,0,.3);display:flex;flex-direction:column}
+.modal.sm{max-width:440px}
+.modal h3{padding:18px 22px 0;font-size:18px}
+.modal .bd{padding:14px 22px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.modal .ft{padding:14px 22px 20px;display:flex;justify-content:flex-end;gap:10px;border-top:1px solid var(--line)}
+.fld{display:flex;flex-direction:column;gap:5px;min-width:0}.fld.full{grid-column:1/-1}
+.fld label{font-size:13px;font-weight:600}.fld .help{font-size:12px;color:var(--mut)}
+.fld textarea{min-height:76px;resize:vertical}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 10px;max-height:170px;overflow-y:auto;border:1px solid #d9cfb8;border-radius:10px;padding:8px 10px}
+.checks label{font-weight:400;display:flex;gap:6px;align-items:center;font-size:13px}
+.ferr{grid-column:1/-1;color:var(--red);font-size:13px;font-weight:500}
+#toasts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:var(--em-d);color:#fff;padding:10px 18px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:14px}.toast.e{background:var(--red)}
+.hist{font-size:13.5px}.hist li{padding:8px 0;border-bottom:1px solid #f0e9d9;list-style:none}.hist ul{padding:0;margin:0}
+.hist small{color:var(--mut);display:block}
+.score{font-weight:700;color:var(--em-d)}
+.stat.hl{gap:10px;padding:12px}.stat.hl .l{min-width:0;font-size:12.5px;line-height:1.3}.ring{--p:0;width:58px;height:58px;border-radius:50%;background:conic-gradient(#fff calc(var(--p)*1%),rgba(255,255,255,.25) 0);display:grid;place-items:center;flex:none}
+.ring i{width:44px;height:44px;border-radius:50%;background:var(--em);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px}
+@media (max-width:1100px){.g6{grid-template-columns:repeat(3,minmax(0,1fr))}.g21{grid-template-columns:1fr}}
+@media (max-width:900px){
+  aside#side{position:fixed;left:0;top:0;transform:translateX(-100%);transition:transform .25s;box-shadow:0 0 40px rgba(0,0,0,.3)}
+  body.open aside#side{transform:none}
+  body.open::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:35}
+  #menuBtn{display:inline-flex}
+  header.top{padding:12px 16px}main#view{padding:18px 16px 60px}
+  .g3,.g2{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .g6{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .modal .bd{grid-template-columns:1fr}
+  header.top .date{display:none}
+  .tbl.rs thead{display:none}.tbl.rs tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}
+  .tbl.rs td{display:flex;gap:10px;border:0;padding:3px 4px}.tbl.rs td::before{content:attr(data-l);font-weight:600;color:var(--mut);min-width:96px;font-size:12px}
+  .tbl.rs td.ac::before{display:none}
+  .hb{grid-template-columns:100px 1fr auto}
+}
+@media print{aside#side,header.top,.noprint,#toasts{display:none!important}.card{box-shadow:none;break-inside:avoid}main#view{padding:0}body{background:#fff}}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hafazan"><meta name="theme-color" content="#0f6b4f"></head>
+<body>
+<div class="app">
+  <aside id="side">
+    <div class="brand"><div class="logo">ح</div><div><b>Hafazan Juzuk 30</b><small>Sistem Pengurusan Hafazan</small></div></div>
+    <nav id="nav"></nav>
+    <div class="side-foot" id="sideFoot"></div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <button class="btn sm" id="menuBtn" data-act="menu" aria-label="Menu">☰</button>
+      <h1 id="pgTitle">Dashboard</h1>
+      <span class="date" id="todayLbl"></span>
+    </header>
+    <main id="view"></main>
+  </div>
+</div>
+<div id="modal"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* ============================================================
+   DATA ASAS: 37 surah Juzuk 30
+   ============================================================ */
+const SURAH_RAW=[
+[78,"An-Naba'","النبأ",40],[79,"An-Nazi'at","النازعات",46],[80,"'Abasa","عبس",42],[81,"At-Takwir","التكوير",29],
+[82,"Al-Infitar","الانفطار",19],[83,"Al-Mutaffifin","المطففين",36],[84,"Al-Inshiqaq","الانشقاق",25],[85,"Al-Buruj","البروج",22],
+[86,"At-Tariq","الطارق",17],[87,"Al-A'la","الأعلى",19],[88,"Al-Ghashiyah","الغاشية",26],[89,"Al-Fajr","الفجر",30],
+[90,"Al-Balad","البلد",20],[91,"Ash-Shams","الشمس",15],[92,"Al-Lail","الليل",21],[93,"Ad-Duha","الضحى",11],
+[94,"Ash-Sharh","الشرح",8],[95,"At-Tin","التين",8],[96,"Al-'Alaq","العلق",19],[97,"Al-Qadr","القدر",5],
+[98,"Al-Bayyinah","البينة",8],[99,"Az-Zalzalah","الزلزلة",8],[100,"Al-'Adiyat","العاديات",11],[101,"Al-Qari'ah","القارعة",11],
+[102,"At-Takathur","التكاثر",8],[103,"Al-'Asr","العصر",3],[104,"Al-Humazah","الهمزة",9],[105,"Al-Fil","الفيل",5],
+[106,"Quraysh","قريش",4],[107,"Al-Ma'un","الماعون",7],[108,"Al-Kawthar","الكوثر",3],[109,"Al-Kafirun","الكافرون",6],
+[110,"An-Nasr","النصر",3],[111,"Al-Masad","المسد",5],[112,"Al-Ikhlas","الإخلاص",4],[113,"Al-Falaq","الفلق",5],[114,"An-Nas","الناس",6]
+];
+const S=SURAH_RAW.map(([no,name,ar,ay],i)=>({no,name,ar,ay,idx:i+1}));
+const TOTAL_AYAT=S.reduce((a,s)=>a+s.ay,0);
+const byNo=n=>S.find(s=>s.no===+n);
+const STATUS=[
+ {k:'belum',l:'Belum mula',c:'#8a948f'},
+ {k:'sedang',l:'Sedang menghafal',c:'#2f7fc1'},
+ {k:'hafal',l:'Sudah hafal',c:'#3aa86f'},
+ {k:'lancar',l:'Sudah lancar',c:'#0b5d43'},
+ {k:'baiki',l:'Perlu diperbaiki',c:'#d9622b'},
+ {k:'ulang',l:'Perlu ulang kaji',c:'#7c5cbf'}];
+const STK=k=>STATUS.find(s=>s.k===k)||STATUS[0];
+const MEM=['hafal','lancar','baiki','ulang'];           // dianggap "telah dihafal"
+const JENIS=["Makhraj huruf","Sifat huruf","Mad asli","Mad far'i","Ghunnah","Ikhfa'","Idgham","Iqlab","Izhar","Qalqalah","Waqaf dan ibtida'","Kesalahan baris","Tertinggal ayat","Tertukar ayat","Kesalahan lain"];
+const TAHAP=['Ringan','Sederhana','Serius'];
+const TAHAPC={Ringan:'r',Sederhana:'s',Serius:'x'};
+const RATE=[['lancar','Kelancaran hafazan'],['tepat','Ketepatan ayat'],['tajwid','Penguasaan tajwid'],['makhraj','Makhraj huruf'],['tanpa','Kelancaran tanpa mushaf']];
+const BULAN=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
+const BULANP=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+
+/* ============================================================
+   UTIL
+   ============================================================ */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const parseD=s=>{const [a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const today=()=>ymd(new Date());
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const dayDiff=(a,b)=>Math.round((parseD(b)-parseD(a))/864e5);
+const weekStart=d=>{const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));x.setHours(0,0,0,0);return x};
+const fmtD=s=>{if(!s)return '–';const d=parseD(s.slice(0,10));return d.getDate()+' '+BULAN[d.getMonth()]+' '+d.getFullYear()};
+const fmtM=k=>{const [y,m]=k.split('-').map(Number);return BULAN[m-1]+' '+y};
+const fmtTS=iso=>{const d=new Date(iso);return fmtD(ymd(d))+', '+p2(d.getHours())+':'+p2(d.getMinutes())};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const f1=n=>n==null?'–':(Math.round(n*10)/10).toFixed(1);
+const plural=(n,t)=>`${n} ${t}`;
+const cmpDate=(a,b)=>(a.tarikh<b.tarikh?-1:a.tarikh>b.tarikh?1:(a.createdAt||'')<(b.createdAt||'')?-1:1);
+function toast(m,e){const t=document.createElement('div');t.className='toast'+(e?' e':'');t.textContent=m;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),e?5000:2600)}
+
+const IC={
+ home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ book:'<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/>',
+ alert:'<path d="M12 3l10 18H2zM12 10v5M12 18h.01"/>',
+ star:'<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.2l-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/>',
+ repeat:'<path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ chart:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/>',
+ trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',check:'<path d="M5 12l5 5 9-10"/>',
+ dl:'<path d="M12 4v11M7 11l5 5 5-5M4 20h16"/>',undo:'<path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>'
+};
+const ico=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+
+/* ============================================================
+   STORAGE (localStorage; data kekal selepas refresh / tutup pelayar)
+   ============================================================ */
+const KEY='hafazan-juzuk30:v1';
+let DB, memOnly=false;
+const blank=()=>({v:1,settings:{nama:'',ambang:14,lastBackup:null},status:{},errors:[],assess:[],murajaah:[],daily:[],history:[]});
+function normalize(o){const b=blank();if(!o||typeof o!=='object')return b;
+  b.settings=Object.assign(b.settings,o.settings||{});b.status=o.status&&typeof o.status==='object'?o.status:{};
+  ['errors','assess','murajaah','daily','history'].forEach(k=>{b[k]=Array.isArray(o[k])?o[k]:[]});return b}
+function load(){try{const r=localStorage.getItem(KEY);DB=r?normalize(JSON.parse(r)):blank()}catch(e){DB=blank();memOnly=true}}
+function save(){if(memOnly)return;try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){memOnly=true;toast('Storan pelayar tidak tersedia – data TIDAK disimpan. Buat sandaran.',true)}}
+function log(entity,action,summary,changes){DB.history.unshift({id:uid(),ts:new Date().toISOString(),entity,action,summary,changes:changes||''});if(DB.history.length>2000)DB.history.length=2000}
+
+/* ============================================================
+   LOGIK DOMAIN
+   ============================================================ */
+const st=no=>(DB.status[no]||{}).s||'belum';
+const isMem=s=>MEM.includes(s);
+const sMean=r=>(r.lancar+r.tepat+r.tajwid+r.makhraj+r.tanpa)/5;
+function coveredAyat(no){const set=new Set();DB.daily.filter(d=>d.surah===no&&d.ayatDari).forEach(d=>{for(let i=d.ayatDari;i<=d.ayatHingga;i++)set.add(i)});return set.size}
+function surahProg(no){const s=st(no);if(isMem(s))return 1;if(s==='sedang')return Math.min(1,coveredAyat(no)/byNo(no).ay);return 0}
+function overallPct(){return S.reduce((a,s)=>a+surahProg(s.no)*s.ay,0)/TOTAL_AYAT*100}
+function counts(){const c={};STATUS.forEach(x=>c[x.k]=0);S.forEach(s=>c[st(s.no)]++);
+  return {by:c,dihafal:MEM.reduce((a,k)=>a+c[k],0),sedang:c.sedang,belum:c.belum,lancar:c.lancar}}
+const assessOf=no=>DB.assess.filter(a=>a.surah===no).sort(cmpDate);
+const errsOf=no=>DB.errors.filter(e=>e.surah===no);
+const openErrs=no=>DB.errors.filter(e=>(no==null||e.surah===no)&&e.status!=='sudah');
+function recentScore(no,n=1){const a=assessOf(no).slice(-n);return a.length?avg(a.map(sMean)):null}
+function reviewEvents(){const ev=[];DB.murajaah.forEach(r=>ev.push({surah:r.surah,date:r.tarikh,src:'m',n:r.ulangan||1,k:r.kelancaran}));
+  DB.daily.forEach(d=>(d.murajaahSurahs||[]).forEach(n=>ev.push({surah:n,date:d.tarikh,src:'d',n:1})));return ev}
+function reviewInfo(no){
+  const s=st(no);if(!isMem(s))return null;
+  const evs=reviewEvents().filter(e=>e.surah===no).sort((a,b)=>a.date<b.date?-1:1);
+  const last=evs.length?evs[evs.length-1].date:null;
+  const rec=DB.murajaah.filter(r=>r.surah===no).sort(cmpDate).pop();
+  const base=last||((DB.status[no]||{}).at||'').slice(0,10)||today();
+  let next=rec&&rec.seterusnya&&(!last||last<=rec.tarikh)?rec.seterusnya:ymd(addDays(parseD(base),7));
+  const since=dayDiff(base,today()),over=dayDiff(next,today());
+  let reason='';
+  if(s==='ulang')reason='Ditanda "perlu ulang kaji"';
+  else if(over>=0)reason=over===0?'Tarikh murajaah ialah hari ini':`Lewat ${over} hari daripada jadual`;
+  else if(since>=DB.settings.ambang)reason=`Sudah ${since} hari tidak diulang kaji`;
+  if(!last&&reason&&s!=='ulang')reason='Belum pernah diulang kaji · '+reason;
+  return {last,next,since,over,due:!!reason,reason};
+}
+const dueList=()=>S.map(s=>({s,i:reviewInfo(s.no)})).filter(x=>x.i&&x.i.due).sort((a,b)=>(b.i.s==='ulang')-(a.i.s==='ulang')||b.i.over-a.i.over);
+function attention(){
+  return S.map(s=>{let pts=0;const why=[];const oe=openErrs(s.no);
+    if(oe.length){const w=oe.reduce((a,e)=>a+({Ringan:1,Sederhana:2,Serius:3}[e.tahap]||1),0);pts+=w;why.push(`${oe.length} kesalahan belum diperbaiki`)}
+    const stt=st(s.no);if(stt==='baiki'){pts+=4;why.push('Status: perlu diperbaiki')}if(stt==='ulang'){pts+=3;why.push('Status: perlu ulang kaji')}
+    const sc=recentScore(s.no,1);if(sc!=null&&sc<3.5){pts+=(3.5-sc)*2;why.push(`Penilaian terkini rendah (${f1(sc)}/5)`)}
+    const ri=reviewInfo(s.no);if(ri&&ri.due&&ri.over>0){pts+=Math.min(3,ri.over/7);why.push('Murajaah tertunggak')}
+    return {s,pts,why}}).filter(x=>x.pts>0).sort((a,b)=>b.pts-a.pts);
+}
+function streak(){const days=new Set([...DB.daily.map(d=>d.tarikh),...DB.murajaah.map(r=>r.tarikh)]);let d=new Date();if(!days.has(ymd(d)))d=addDays(d,-1);let n=0;while(days.has(ymd(d))){n++;d=addDays(d,-1)}return n}
+
+/* siri masa */
+function buckets(period,n){const out=[],now=new Date();
+  if(period==='w'){const w0=weekStart(now);for(let i=n-1;i>=0;i--){const d=addDays(w0,-7*i);out.push({key:ymd(d),label:d.getDate()+' '+BULAN[d.getMonth()]})}}
+  else{for(let i=n-1;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);out.push({key:d.getFullYear()+'-'+p2(d.getMonth()+1),label:BULAN[d.getMonth()]+(d.getMonth()===0||i===n-1?" '"+String(d.getFullYear()).slice(2):'')})}}
+  return out}
+const bkey=(period,date)=>period==='w'?ymd(weekStart(parseD(date))):date.slice(0,7);
+function timeSeries(period,n){const bs=buckets(period,n),idx={};bs.forEach((b,i)=>idx[b.key]=i);
+  const ayat=bs.map(()=>0),mur=bs.map(()=>0),min=bs.map(()=>0);
+  DB.daily.forEach(d=>{const i=idx[bkey(period,d.tarikh)];if(i!=null){ayat[i]+=d.ayatBaharu||0;min[i]+=d.minit||0}});
+  reviewEvents().forEach(e=>{const i=idx[bkey(period,e.date)];if(i!=null)mur[i]++});
+  return {labels:bs.map(b=>b.label),ayat,mur,min}}
+function monthStats(mk){
+  const ds=DB.daily.filter(d=>d.tarikh.startsWith(mk)),ev=reviewEvents().filter(e=>e.date.startsWith(mk));
+  const as=DB.assess.filter(a=>a.tarikh.startsWith(mk)),er=DB.errors.filter(e=>e.tarikh.startsWith(mk));
+  return {ayat:ds.reduce((a,d)=>a+(d.ayatBaharu||0),0),minit:ds.reduce((a,d)=>a+(d.minit||0),0),
+    hari:new Set(ds.map(d=>d.tarikh)).size,mur:ev.length,nilai:as.length,skor:as.length?avg(as.map(sMean)):null,salah:er.length}}
+const monthKey=(off=0)=>{const d=new Date();d.setMonth(d.getMonth()-off,1);return d.getFullYear()+'-'+p2(d.getMonth()+1)}
+
+/* ============================================================
+   CARTA (SVG / HTML)
+   ============================================================ */
+const COL={em:'#0f6b4f',gold:'#c9a24b',blue:'#3b6ea5'};
+function niceMax(m){if(m<=4)return 4;const p=Math.pow(10,Math.floor(Math.log10(m))),n=m/p;return (n<=1?1:n<=2?2:n<=5?5:10)*p}
+function barChart({labels,series,h=210}){
+  const W=640,l=34,r=6,t=10,b=26,n=labels.length,max=niceMax(Math.max(0,...series.flatMap(s=>s.values)));
+  const tk=max%4===0?4:5,gw=(W-l-r)/n,k=series.length,bw=Math.min(28,gw*.72/k),ih=h-t-b;let g='';
+  for(let i=0;i<=tk;i++){const v=max/tk*i,y=t+ih-ih*v/max;g+=`<line x1="${l}" x2="${W-r}" y1="${y}" y2="${y}" stroke="#e9dfc8" stroke-width="1"/><text x="${l-6}" y="${y+3.5}" text-anchor="end">${+v.toFixed(1)}</text>`}
+  labels.forEach((lb,i)=>{const cx=l+gw*i+gw/2;
+    series.forEach((s,j)=>{const v=s.values[i],bh=ih*v/max,x=cx-bw*k/2+bw*j;
+      g+=`<rect x="${x}" y="${t+ih-bh}" width="${bw}" height="${Math.max(bh,v>0?1.5:0)}" rx="3" fill="${s.color}"><title>${esc(lb)} · ${esc(s.name)}: ${+v.toFixed?+v.toFixed(2):v}</title></rect>`});
+    if(n<=14||i%2===0)g+=`<text x="${cx}" y="${h-8}" text-anchor="middle">${esc(lb)}</text>`});
+  return `<div class="ch"><svg viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(series.map(s=>s.name).join(', '))}">${g}</svg></div>`}
+function lineChart({labels,series,min=0,max=5,h=200,tickEvery=1}){
+  const W=640,l=34,r=14,t=10,b=26,n=labels.length,ih=h-t-b,x=i=>l+(n===1?(W-l-r)/2:(W-l-r)*i/(n-1));let g='';
+  for(let v=min;v<=max;v+=tickEvery){const y=t+ih-ih*(v-min)/(max-min);g+=`<line x1="${l}" x2="${W-r}" y1="${y}" y2="${y}" stroke="#e9dfc8"/><text x="${l-6}" y="${y+3.5}" text-anchor="end">${v}</text>`}
+  const step=Math.ceil(n/8);labels.forEach((lb,i)=>{if(i%step===0||i===n-1)g+=`<text x="${x(i)}" y="${h-8}" text-anchor="middle">${esc(lb)}</text>`});
+  series.forEach(s=>{const pts=s.values.map((v,i)=>v==null?null:[x(i),t+ih-ih*(v-min)/(max-min),v]);
+    const path=pts.filter(Boolean).map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+    g+=`<path d="${path}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    pts.forEach((p,i)=>{if(p)g+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#fff" stroke="${s.color}" stroke-width="2"><title>${esc(labels[i])} · ${esc(s.name)}: ${f1(p[2])}</title></circle>`})});
+  return `<div class="ch"><svg viewBox="0 0 ${W} ${h}" role="img">${g}</svg></div>`}
+function donut(items,center){const tot=items.reduce((a,i)=>a+i.v,0)||1,R=52,C=2*Math.PI*R;let off=0,g=`<circle cx="70" cy="70" r="${R}" fill="none" stroke="#efe6d2" stroke-width="18"/>`;
+  items.forEach(i=>{if(!i.v)return;const len=C*i.v/tot;g+=`<circle cx="70" cy="70" r="${R}" fill="none" stroke="${i.c}" stroke-width="18" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"><title>${esc(i.l)}: ${i.v}</title></circle>`;off+=len});
+  return `<svg viewBox="0 0 140 140" width="150" height="150" role="img"><g>${g}</g><text x="70" y="76" text-anchor="middle" style="font-size:20px;font-weight:700;fill:#0a4a37">${center}</text></svg>`}
+function hbars(items,{suffix='',color=COL.em,max}={}){if(!items.length)return '<div class="empty">Tiada data.</div>';const m=max||Math.max(...items.map(i=>i.v))||1;
+  return items.map(i=>`<div class="hb"><span class="t" title="${esc(i.l)}">${esc(i.l)}</span><div class="bar"><i style="width:${Math.max(2,i.v/m*100)}%;background:${i.c||color}"></i></div><b>${i.txt??i.v}${suffix}</b></div>`).join('')}
+const pbar=(p,c)=>`<div class="bar"><i style="width:${Math.round(p)}%${c?`;background:${c}`:''}"></i></div>`;
+const pill=k=>{const s=STK(k);return `<span class="pill" style="background:${s.c}">${s.l}</span>`};
+const legend=items=>`<div class="legend">${items.map(i=>`<span><i class="dot" style="background:${i.c}"></i>${esc(i.l)}${i.v!=null?` <b>${i.v}</b>`:''}</span>`).join('')}</div>`;
+const sname=no=>{const s=byNo(no);return s?`${s.idx}. ${s.name}`:'?'};
+const slink=no=>`<a href="#surah-${no}">${esc(byNo(no).name)}</a>`;
+
+/* ============================================================
+   FORM / MODAL
+   ============================================================ */
+let formCtx=null;
+function fieldHTML(f,v){
+  const id='f_'+f.k,val=v[f.k]??'';let inp='';
+  const opts=(f.opts||[]).map(o=>Array.isArray(o)?o:[o,o]);
+  switch(f.type){
+    case 'surah':inp=`<select id="${id}" name="${f.k}">${f.optional?'<option value="">— Tiada / tidak berkaitan —</option>':''}${S.map(s=>`<option value="${s.no}" ${val==s.no?'selected':''}>${s.idx}. ${esc(s.name)} (${s.ay} ayat)</option>`).join('')}</select>`;break;
+    case 'select':inp=`<select id="${id}" name="${f.k}">${opts.map(([a,b])=>`<option value="${esc(a)}" ${val==a?'selected':''}>${esc(b)}</option>`).join('')}</select>`;break;
+    case 'textarea':inp=`<textarea id="${id}" name="${f.k}" placeholder="${esc(f.ph||'')}">${esc(val)}</textarea>`;break;
+    case 'rating':inp=`<input type="hidden" name="${f.k}" value="${val}"><div class="rate" role="group" aria-label="${esc(f.label)}">${[1,2,3,4,5].map(n=>`<button type="button" data-act="rate" data-v="${n}" class="${n<=val?'on':''}" aria-label="${n}">${n}</button>`).join('')}</div>`;break;
+    case 'checks':{const sel=new Set(val||[]);inp=`<div class="checks" id="${id}">${S.map(s=>`<label><input type="checkbox" name="${f.k}" value="${s.no}" ${sel.has(s.no)?'checked':''}>${s.idx}. ${esc(s.name)}</label>`).join('')}</div>`;break}
+    default:inp=`<input id="${id}" name="${f.k}" type="${f.type||'text'}" value="${esc(val)}" ${f.min!=null?`min="${f.min}"`:''} ${f.max!=null?`max="${f.max}"`:''} placeholder="${esc(f.ph||'')}" ${f.type==='number'?'inputmode="numeric"':''}>`}
+  return `<div class="fld ${f.full?'full':''}"><label for="${id}">${esc(f.label)}${f.req?' *':''}</label>${inp}${f.help?`<span class="help">${esc(f.help)}</span>`:''}</div>`}
+function collect(form,fields){const o={};fields.forEach(f=>{
+  if(f.type==='checks')o[f.k]=$$(`input[name="${f.k}"]:checked`,form).map(i=>+i.value);
+  else{const el=form.elements[f.k];let v=el?el.value.trim():'';
+    if(f.type==='number'||f.type==='rating'||f.type==='surah')v=v===''?(f.type==='number'?null:''):+v;o[f.k]=v}});return o}
+function closeModal(){$('#modal').innerHTML='';formCtx=null}
+function openForm({title,fields,values={},validate,onSave,onChange,submit='Simpan',small}){
+  formCtx={fields};
+  $('#modal').innerHTML=`<div class="back" data-act="modalbg"><form class="modal ${small?'sm':''}" novalidate role="dialog" aria-modal="true" aria-label="${esc(title)}"><h3>${esc(title)}</h3><div class="bd">${fields.map(f=>fieldHTML(f,values)).join('')}<div class="ferr" id="ferr" hidden></div></div><div class="ft"><button type="button" class="btn" data-act="close">Batal</button><button class="btn pri" type="submit">${esc(submit)}</button></div></form></div>`;
+  const form=$('#modal form');
+  form.addEventListener('submit',e=>{e.preventDefault();const v=collect(form,fields);let err='';
+    for(const f of fields){if(f.req&&(v[f.k]===''||v[f.k]==null||Number.isNaN(v[f.k]))){err=`Sila isi: ${f.label}.`;break}
+      if(f.type==='rating'&&f.req&&!(v[f.k]>=1)){err=`Sila beri penilaian: ${f.label}.`;break}
+      if(f.type==='number'&&v[f.k]!=null&&((f.min!=null&&v[f.k]<f.min)||(f.max!=null&&v[f.k]>f.max))){err=`${f.label} mesti antara ${f.min??'–'} dan ${f.max??'–'}.`;break}}
+    if(!err&&validate)err=validate(v)||'';
+    if(err){const b=$('#ferr');b.hidden=false;b.textContent=err;return}
+    onSave(v);closeModal()});
+  if(onChange){form.addEventListener('change',e=>onChange(form,e));form.addEventListener('input',e=>onChange(form,e))}
+  const first=$('input:not([type=hidden]),select,textarea',form);if(first)first.focus();
+}
+function confirmBox(msg,onYes,label='Padam'){
+  $('#modal').innerHTML=`<div class="back" data-act="modalbg"><div class="modal sm" role="alertdialog" aria-modal="true"><h3>Sahkan</h3><div class="bd" style="display:block"><p style="margin:0">${msg}</p></div><div class="ft"><button class="btn" data-act="close">Batal</button><button class="btn dngf" id="cfYes">${esc(label)}</button></div></div></div>`;
+  $('#cfYes').onclick=()=>{closeModal();onYes()};$('#cfYes').focus()}
+
+/* ============================================================
+   ENTITI (CRUD + sejarah perubahan)
+   ============================================================ */
+function parseAyat(txt,ay){const m=String(txt).trim().match(/^(\d+)(?:\s*[-–]\s*(\d+))?$/);if(!m)return null;const a=+m[1],b=m[2]?+m[2]:a;return(a>=1&&b>=a&&b<=ay)?[a,b]:null}
+const ENT={
+ err:{coll:'errors',name:'Kesalahan tajwid',
+  fields:()=>[{k:'surah',label:'Nama surah',type:'surah',req:1},{k:'ayat',label:'Nombor ayat',req:1,ph:'cth: 5 atau 5-7',help:'Satu ayat atau julat ayat.'},
+   {k:'jenis',label:'Jenis kesalahan',type:'select',opts:JENIS,req:1},{k:'tahap',label:'Tahap kesalahan',type:'select',opts:TAHAP,req:1},
+   {k:'tarikh',label:'Tarikh direkodkan',type:'date',req:1},{k:'status',label:'Status pembetulan',type:'select',opts:[['belum','Belum diperbaiki'],['sudah','Sudah diperbaiki']]},
+   {k:'penerangan',label:'Penerangan kesalahan',type:'textarea',req:1,full:1,ph:'Contoh: Huruf ض disebut seperti د pada perkataan ...'},
+   {k:'pembetulan',label:'Catatan pembetulan',type:'textarea',full:1,ph:'Cara membetulkan / latihan yang dirancang'}],
+  def:()=>({tarikh:today(),tahap:'Sederhana',status:'belum'}),
+  validate:v=>parseAyat(v.ayat,byNo(v.surah).ay)?'':`Nombor ayat tidak sah. ${byNo(v.surah).name} mempunyai ${byNo(v.surah).ay} ayat.`,
+  sum:r=>`${byNo(r.surah).name} ayat ${r.ayat} – ${r.jenis} (${r.tahap})`},
+ assess:{coll:'assess',name:'Penilaian',
+  fields:()=>[{k:'surah',label:'Nama surah',type:'surah',req:1},{k:'tarikh',label:'Tarikh sesi',type:'date',req:1},
+   ...RATE.map(([k,l])=>({k,label:l+' (1–5)',type:'rating',req:1})),{k:'catatan',label:'Catatan tambahan',type:'textarea',full:1}],
+  def:()=>({tarikh:today()}),sum:r=>`${byNo(r.surah).name} – purata ${f1(sMean(r))}/5`},
+ mur:{coll:'murajaah',name:'Murajaah',
+  fields:()=>[{k:'surah',label:'Surah diulang kaji',type:'surah',req:1},{k:'tarikh',label:'Tarikh murajaah',type:'date',req:1},
+   {k:'ulangan',label:'Bilangan ulangan',type:'number',min:1,max:999,req:1},{k:'kelancaran',label:'Tahap kelancaran (1–5)',type:'rating',req:1},
+   {k:'seterusnya',label:'Tarikh murajaah seterusnya',type:'date',req:1,help:'Dicadangkan automatik mengikut tahap kelancaran; boleh diubah.'},
+   {k:'kelemahan',label:'Catatan kelemahan',type:'textarea',full:1,ph:'Ayat atau bahagian yang masih lemah'}],
+  def:()=>({tarikh:today(),ulangan:1,seterusnya:ymd(addDays(new Date(),4))}),
+  sum:r=>`${byNo(r.surah).name} – ${r.ulangan}× ulangan, kelancaran ${r.kelancaran}/5`},
+ day:{coll:'daily',name:'Rekod harian',
+  fields:()=>[{k:'tarikh',label:'Tarikh',type:'date',req:1},{k:'surah',label:'Surah yang dihafal',type:'surah',optional:1},
+   {k:'ayatDari',label:'Ayat dari',type:'number',min:1},{k:'ayatHingga',label:'Ayat hingga',type:'number',min:1},
+   {k:'ayatBaharu',label:'Jumlah ayat baharu',type:'number',min:0,max:300,help:'Dikira automatik daripada julat ayat; boleh diubah.'},{k:'minit',label:'Tempoh hafazan (minit)',type:'number',min:0,max:1440},
+   {k:'murajaahSurahs',label:'Aktiviti murajaah (surah yang diulang kaji hari ini)',type:'checks',full:1},
+   {k:'catatan',label:'Catatan perkembangan harian',type:'textarea',full:1}],
+  def:()=>({tarikh:today(),surah:'',murajaahSurahs:[]}),
+  validate:v=>{if(v.surah){const ay=byNo(v.surah).ay;if(!v.ayatDari||!v.ayatHingga)return 'Isi ayat dari dan ayat hingga bagi surah yang dipilih.';
+      if(v.ayatDari>v.ayatHingga||v.ayatHingga>ay)return `Julat ayat tidak sah. ${byNo(v.surah).name} mempunyai ${ay} ayat.`}
+    else if(v.ayatDari||v.ayatHingga||v.ayatBaharu)return 'Pilih surah bagi ayat yang dihafal.';
+    if(!v.surah&&!(v.murajaahSurahs||[]).length&&!v.minit&&!v.catatan)return 'Rekod kosong. Isi sekurang-kurangnya satu aktiviti.';return ''},
+  norm:v=>{if(v.surah===''||v.surah==null)v.surah=null;if(v.surah&&(v.ayatBaharu==null))v.ayatBaharu=v.ayatHingga-v.ayatDari+1;if(v.ayatBaharu==null)v.ayatBaharu=0;if(!v.minit)v.minit=0;return v},
+  sum:r=>`${fmtD(r.tarikh)}${r.surah?' – '+byNo(r.surah).name+' ayat '+r.ayatDari+'-'+r.ayatHingga:''}${(r.murajaahSurahs||[]).length?' + murajaah '+r.murajaahSurahs.length+' surah':''}`}
+};
+function openEnt(key,id,preset){
+  const E=ENT[key],rec=id?DB[E.coll].find(r=>r.id===id):null;
+  const values=rec?{...rec}:{...E.def(),...(preset||{})};
+  const onChange=(form,ev)=>{const n=ev.target.name,g=k=>form.elements[k];
+    if(key==='mur'&&(n==='kelancaran'||n==='tarikh'||n==='rate')&&!form.dataset.touchedNext){const k=+g('kelancaran').value||3,t=g('tarikh').value||today();g('seterusnya').value=ymd(addDays(parseD(t),[1,1,2,4,7,14][k]))}
+    if(key==='mur'&&n==='seterusnya')form.dataset.touchedNext=1;
+    if(key==='day'&&(n==='ayatDari'||n==='ayatHingga'||n==='surah')&&!form.dataset.touchedAyat){const a=+g('ayatDari').value,b=+g('ayatHingga').value;g('ayatBaharu').value=(a&&b&&b>=a)?b-a+1:''}
+    if(key==='day'&&n==='ayatBaharu')form.dataset.touchedAyat=1};
+  openForm({title:(rec?'Ubah ':'Tambah ')+E.name.toLowerCase(),fields:E.fields(),values,validate:E.validate,onChange,
+    onSave:v=>{if(E.norm)v=E.norm(v);
+      if(rec){const ch=[];E.fields().forEach(f=>{const a=JSON.stringify(rec[f.k]??''),b=JSON.stringify(v[f.k]??'');if(a!==b)ch.push(`${f.label}: ${String(Array.isArray(rec[f.k])?rec[f.k].length+' surah':rec[f.k]??'–').slice(0,60)} → ${String(Array.isArray(v[f.k])?v[f.k].length+' surah':v[f.k]??'–').slice(0,60)}`)});
+        Object.assign(rec,v,{updatedAt:new Date().toISOString()});log(E.name,'Ubah',E.sum(rec),ch.join('\n'));toast('Rekod dikemas kini')}
+      else{const r={id:uid(),createdAt:new Date().toISOString(),...v};DB[E.coll].push(r);log(E.name,'Tambah',E.sum(r));toast('Rekod disimpan');
+        if(key==='day'&&r.surah&&st(r.surah)==='belum'){setStatus(r.surah,'sedang',true)}}
+      save();render(true)}});
+  if(key==='mur'&&!rec){setTimeout(()=>{const f=$('#modal form');if(f&&preset&&preset.kelancaran==null){}},0)}
+}
+function delEnt(key,id){const E=ENT[key],rec=DB[E.coll].find(r=>r.id===id);if(!rec)return;
+  confirmBox(`Padam rekod ini?<br><b>${esc(E.sum(rec))}</b><br><span class="sub">Tindakan ini dicatat dalam sejarah perubahan.</span>`,()=>{DB[E.coll]=DB[E.coll].filter(r=>r.id!==id);log(E.name,'Padam',E.sum(rec));save();render(true);toast('Rekod dipadam')})}
+function setStatus(no,k,silent){const old=st(no);if(old===k)return;DB.status[no]={s:k,at:new Date().toISOString()};log('Status surah','Status',`${byNo(no).name}: ${STK(old).l} → ${STK(k).l}`);save();if(!silent){toast(`${byNo(no).name}: ${STK(k).l}`);render(true)}}
+const btnE=(k,id)=>`<button class="btn sm ghost" data-act="edit" data-e="${k}" data-id="${id}" title="Ubah" aria-label="Ubah">${ico('edit',15)}</button><button class="btn sm ghost dng" data-act="del" data-e="${k}" data-id="${id}" title="Padam" aria-label="Padam">${ico('trash',15)}</button>`;
+const addBtn=(k,label,preset)=>`<button class="btn pri sm" data-act="add" data-e="${k}" ${preset?`data-preset='${esc(JSON.stringify(preset))}'`:''}>${ico('plus',15)} ${label}</button>`;
+
+/* ============================================================
+   UI STATE
+   ============================================================ */
+const ui={dash:{period:'w'},f:{surah:{q:'',st:'',sort:'no'},tajwid:{q:'',surah:'',jenis:'',tahap:'',pb:''},penilaian:{surah:''},murajaah:{surah:''},harian:{q:''},log:{ent:''}},
+  cal:{y:new Date().getFullYear(),m:new Date().getMonth(),sel:today()},limit:{harian:20,log:40},rep:{month:monthKey(0)}};
+
+/* ============================================================
+   HALAMAN
+   ============================================================ */
+const PAGES={
+ dashboard:{t:'Dashboard',i:'home',fn:pgDash},surah:{t:'Senarai Surah',i:'book',fn:pgSurah},tajwid:{t:'Kesalahan Tajwid',i:'alert',fn:pgTajwid},
+ penilaian:{t:'Penilaian Hafazan',i:'star',fn:pgPenilaian},murajaah:{t:'Murajaah',i:'repeat',fn:pgMurajaah},harian:{t:'Rekod Harian',i:'cal',fn:pgHarian},
+ laporan:{t:'Analisis & Laporan',i:'chart',fn:pgLaporan},tetapan:{t:'Tetapan & Sandaran',i:'gear',fn:pgTetapan}};
+
+function pgDash(){
+  const c=counts(),pct=overallPct(),due=dueList(),per=ui.dash.period,n=per==='w'?12:12,ts=timeSeries(per,n);
+  const hr=new Date().getHours(),sal=hr<12?'Selamat pagi':hr<18?'Selamat petang':'Selamat malam';
+  const totalRec=DB.errors.length+DB.assess.length+DB.murajaah.length+DB.daily.length;
+  const bk=DB.settings.lastBackup,bkOld=!bk||dayDiff(bk.slice(0,10),today())>=14;
+  const open=openErrs(),lv=l=>open.filter(e=>e.tahap===l).length;
+  const jc={};DB.errors.forEach(e=>jc[e.jenis]=(jc[e.jenis]||0)+1);const topJ=Object.entries(jc).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([l,v])=>({l,v}));
+  const ev=reviewEvents(),totMin=DB.daily.reduce((a,d)=>a+(d.minit||0),0),totNew=DB.daily.reduce((a,d)=>a+(d.ayatBaharu||0),0);
+  const ms=monthStats(monthKey(0)),pm=monthStats(monthKey(1));
+  const dl=(a,b)=>{const d=a-b;return d===0?'<span class="sub">sama seperti bulan lalu</span>':`<span style="color:${d>0?'var(--em)':'var(--red)'}">${d>0?'▲':'▼'} ${Math.abs(+d.toFixed(1))} berbanding bulan lalu</span>`};
+  return `
+  <div class="hello"><h2>Assalamualaikum${DB.settings.nama?', '+esc(DB.settings.nama):''} 👋</h2><p>${sal}. Teruskan istiqamah menghafal dan mengulang kaji Juzuk 30.</p></div>
+  ${memOnly?`<div class="alert err"><b>Storan pelayar tidak tersedia.</b> Data hanya wujud dalam sesi ini dan akan hilang apabila halaman ditutup. Gunakan Tetapan → Sandaran untuk menyalin data anda.</div>`:''}
+  ${totalRec>0&&bkOld&&!memOnly?`<div class="alert"><span>${bk?`Sandaran terakhir: ${fmtD(bk)}.`:'Anda belum membuat sandaran.'} Sandaran berkala melindungi data jika data pelayar dipadam.</span><button class="btn sm" data-act="go" data-to="tetapan">Buat sandaran</button></div>`:''}
+  <div class="grid g6">
+    <div class="card stat"><div class="n">${S.length}</div><div class="l">Jumlah surah</div></div>
+    <div class="card stat"><div class="n">${c.dihafal}</div><div class="l">Telah dihafal</div></div>
+    <div class="card stat"><div class="n">${c.sedang}</div><div class="l">Sedang dihafal</div></div>
+    <div class="card stat"><div class="n">${c.belum}</div><div class="l">Belum dihafal</div></div>
+    <div class="card stat"><div class="n">${c.lancar}</div><div class="l">Telah lancar</div></div>
+    <div class="card stat hl row" style="flex-wrap:nowrap"><div class="ring" style="--p:${pct.toFixed(1)}"><i>${Math.round(pct)}%</i></div><div class="l" style="margin:0">Pencapaian hafazan keseluruhan</div></div>
+  </div>
+  <div class="grid g21 sec">
+    <div class="card"><h2>Kemajuan hafazan <small>${Math.round(pct*10)/10}% daripada ${TOTAL_AYAT} ayat</small></h2>
+      <div class="bar big">${''}<i style="width:${pct}%"></i></div>
+      <div class="row sec" style="margin-top:16px;align-items:flex-start;flex-wrap:nowrap">${donut(STATUS.map(s=>({v:c.by[s.k],c:s.c,l:s.l})),c.dihafal+'/'+S.length)}
+        <div style="flex:1;min-width:0">${STATUS.map(s=>`<div class="row" style="gap:8px;margin:3px 0;font-size:13.5px"><i class="dot" style="background:${s.c}"></i><span class="sp">${s.l}</span><b>${c.by[s.k]}</b></div>`).join('')}</div></div>
+      <div class="sub" style="margin:14px 0 8px">Peta 37 surah (klik untuk buka)</div>
+      <div class="map">${S.map(s=>`<a href="#surah-${s.no}" style="background:${STK(st(s.no)).c}" title="${esc(s.name)} – ${STK(st(s.no)).l}">${s.idx}</a>`).join('')}</div></div>
+    <div class="card"><h2>🔔 Peringatan murajaah <small>${due.length} surah</small></h2>
+      ${due.length?due.slice(0,6).map(x=>`<div class="row" style="padding:7px 0;border-bottom:1px solid #f0e9d9;flex-wrap:nowrap"><div style="min-width:0" class="sp"><b>${esc(x.s.name)}</b><div class="sub">${esc(x.i.reason)}</div></div><button class="btn sm" data-act="add" data-e="mur" data-preset='${esc(JSON.stringify({surah:x.s.no}))}'>Ulang kaji</button></div>`).join('')+(due.length>6?`<div style="margin-top:10px"><a href="#murajaah">Lihat semua (${due.length}) →</a></div>`:''):'<div class="empty">Tiada surah yang perlu diulang kaji sekarang. 🌿<br>Surah yang telah dihafal akan muncul di sini apabila tiba masa murajaah.</div>'}
+    </div>
+  </div>
+  <div class="card sec"><div class="row"><h2 style="margin:0">Graf perkembangan hafazan</h2><span class="sp"></span>
+    <div class="seg"><button data-act="period" data-p="w" class="${per==='w'?'on':''}">Mingguan</button><button data-act="period" data-p="m" class="${per==='m'?'on':''}">Bulanan</button></div></div>
+    <div class="grid g2" style="margin-top:14px"><div><div class="sub" style="margin-bottom:4px">Ayat baharu dihafal</div>${barChart({labels:ts.labels,series:[{name:'Ayat baharu',color:COL.em,values:ts.ayat}]})}</div>
+    <div><div class="sub" style="margin-bottom:4px">Sesi murajaah (surah diulang kaji)</div>${barChart({labels:ts.labels,series:[{name:'Murajaah',color:COL.gold,values:ts.mur}]})}</div></div></div>
+  <div class="grid g3 sec">
+    <div class="card"><h2>Statistik kesalahan tajwid</h2>
+      <div class="row" style="gap:20px"><div><div class="n score" style="font-size:26px">${DB.errors.length}</div><div class="sub">Jumlah direkod</div></div>
+      <div><div class="n score" style="font-size:26px;color:var(--red)">${open.length}</div><div class="sub">Belum diperbaiki</div></div></div>
+      <div class="row" style="margin:12px 0"><span class="tag r">Ringan ${lv('Ringan')}</span><span class="tag s">Sederhana ${lv('Sederhana')}</span><span class="tag x">Serius ${lv('Serius')}</span></div>
+      <div class="sub">Jenis paling kerap</div>${hbars(topJ,{color:COL.gold})}</div>
+    <div class="card"><h2>Sesi hafazan & murajaah</h2>
+      <table class="tbl"><tbody>
+      <tr><td>Sesi hafazan direkod</td><td><b>${DB.daily.length}</b></td></tr>
+      <tr><td>Ayat baharu dihafal</td><td><b>${totNew}</b></td></tr>
+      <tr><td>Jumlah masa hafazan</td><td><b>${totMin>=60?Math.floor(totMin/60)+' j ':''}${totMin%60} min</b></td></tr>
+      <tr><td>Sesi murajaah</td><td><b>${ev.length}</b></td></tr>
+      <tr><td>Hari berturut-turut aktif</td><td><b>${streak()} hari</b></td></tr></tbody></table></div>
+    <div class="card"><h2>Bulan ini <small>${fmtM(monthKey(0))}</small></h2>
+      <table class="tbl"><tbody>
+      <tr><td>Ayat baharu</td><td><b>${ms.ayat}</b><div class="sub">${dl(ms.ayat,pm.ayat)}</div></td></tr>
+      <tr><td>Sesi murajaah</td><td><b>${ms.mur}</b><div class="sub">${dl(ms.mur,pm.mur)}</div></td></tr>
+      <tr><td>Purata penilaian</td><td><b>${f1(ms.skor)}</b>${ms.skor!=null?'/5':''}<div class="sub">${ms.nilai} sesi dinilai</div></td></tr>
+      <tr><td>Hari aktif</td><td><b>${ms.hari}</b></td></tr></tbody></table>
+      <div style="margin-top:10px"><a href="#laporan">Laporan penuh →</a></div></div>
+  </div>`;
+}
+
+function surahCard(s){
+  const k=st(s.no),c=STK(k).c,oe=openErrs(s.no).length,sc=recentScore(s.no),ri=reviewInfo(s.no),pr=Math.round(surahProg(s.no)*100);
+  return `<div class="sc" style="--c:${c}"><div class="top"><div class="num">${s.idx}</div><div class="nm"><a href="#surah-${s.no}">${esc(s.name)}</a><div class="sub">Surah ${s.no} · ${s.ay} ayat</div></div><div class="ar">${s.ar}</div></div>
+   ${pill(k)}${k==='sedang'?`<div>${pbar(pr)}<div class="sub" style="margin-top:3px">${coveredAyat(s.no)} / ${s.ay} ayat direkod</div></div>`:''}
+   <div class="meta"><span>⚠ ${oe} kesalahan</span><span>★ ${sc==null?'belum dinilai':f1(sc)+'/5'}</span>${ri?`<span ${ri.due?'style="color:var(--red);font-weight:600"':''}>↻ ${ri.last?fmtD(ri.last):'belum diulang'}</span>`:''}</div>
+   <select data-qs="${s.no}" aria-label="Tukar status ${esc(s.name)}">${STATUS.map(x=>`<option value="${x.k}" ${x.k===k?'selected':''}>${x.l}</option>`).join('')}</select></div>`}
+function listSurah(){
+  const f=ui.f.surah,q=f.q.trim().toLowerCase();let L=S.filter(s=>(!q||(s.name.toLowerCase().includes(q)||s.ar.includes(q)||String(s.no)===q||String(s.idx)===q))&&(!f.st||st(s.no)===f.st));
+  const so={no:(a,b)=>a.no-b.no,nod:(a,b)=>b.no-a.no,nama:(a,b)=>a.name.localeCompare(b.name),status:(a,b)=>STATUS.findIndex(x=>x.k===st(a.no))-STATUS.findIndex(x=>x.k===st(b.no))||a.no-b.no,salah:(a,b)=>openErrs(b.no).length-openErrs(a.no).length||a.no-b.no,ayat:(a,b)=>b.ay-a.ay};
+  L=L.sort(so[f.sort]);return `<div class="sub" style="margin-bottom:10px">Memaparkan ${L.length} daripada ${S.length} surah</div>`+(L.length?`<div class="scards">${L.map(surahCard).join('')}</div>`:'<div class="card empty">Tiada surah sepadan dengan carian/penapis.</div>')}
+function pgSurah(){const f=ui.f.surah;
+  return `<div class="filters"><input type="search" placeholder="Cari nama surah…" value="${esc(f.q)}" data-f="surah.q" aria-label="Cari surah">
+   <select data-f="surah.st" aria-label="Penapis status"><option value="">Semua status</option>${STATUS.map(s=>`<option value="${s.k}" ${f.st===s.k?'selected':''}>${s.l}</option>`).join('')}</select>
+   <select data-f="surah.sort" aria-label="Susunan">${[['no','Susun: Nombor (menaik)'],['nod','Susun: Nombor (menurun)'],['nama','Susun: Nama A–Z'],['status','Susun: Status'],['salah','Susun: Kesalahan terbanyak'],['ayat','Susun: Bilangan ayat']].map(([v,l])=>`<option value="${v}" ${f.sort===v?'selected':''}>${l}</option>`).join('')}</select></div>
+   <div id="listwrap">${listSurah()}</div>`}
+
+function errTable(list,showSurah=true){
+  if(!list.length)return '<div class="empty">Tiada rekod kesalahan.</div>';
+  return `<div class="tw"><table class="tbl rs"><thead><tr><th>Tarikh</th>${showSurah?'<th>Surah</th>':''}<th>Ayat</th><th>Jenis</th><th>Tahap</th><th>Penerangan & pembetulan</th><th>Status</th><th></th></tr></thead><tbody>${list.map(e=>`<tr>
+   <td data-l="Tarikh">${fmtD(e.tarikh)}</td>${showSurah?`<td data-l="Surah">${slink(e.surah)}</td>`:''}<td data-l="Ayat">${esc(e.ayat)}</td><td data-l="Jenis">${esc(e.jenis)}</td>
+   <td data-l="Tahap"><span class="tag ${TAHAPC[e.tahap]}">${e.tahap}</span></td>
+   <td data-l="Butiran">${esc(e.penerangan)}${e.pembetulan?`<div class="note" style="margin-top:4px"><b>Pembetulan:</b> ${esc(e.pembetulan)}</div>`:''}</td>
+   <td data-l="Status">${e.status==='sudah'?'<span class="tag r">✓ Sudah diperbaiki</span>':'<span class="tag x">Belum diperbaiki</span>'}<div style="margin-top:6px"><button class="btn sm" data-act="togfix" data-id="${e.id}">${e.status==='sudah'?'Buka semula':'Tandakan selesai'}</button></div></td>
+   <td class="ac"><div class="act">${btnE('err',e.id)}</div></td></tr>`).join('')}</tbody></table></div>`}
+function listTajwid(){const f=ui.f.tajwid,q=f.q.trim().toLowerCase();
+  const L=DB.errors.filter(e=>(!f.surah||e.surah===+f.surah)&&(!f.jenis||e.jenis===f.jenis)&&(!f.tahap||e.tahap===f.tahap)&&(!f.pb||e.status===f.pb)&&(!q||(e.penerangan+' '+(e.pembetulan||'')+' '+byNo(e.surah).name).toLowerCase().includes(q))).sort((a,b)=>-cmpDate(a,b));
+  return `<div class="sub" style="margin-bottom:10px">${L.length} rekod</div><div class="card">${errTable(L)}</div>`}
+function pgTajwid(){const f=ui.f.tajwid;
+  return `<div class="row" style="margin-bottom:14px"><p class="sub sp" style="margin:0">Rekod kesalahan bacaan dan tajwid bagi setiap surah. Satu surah boleh mempunyai banyak rekod.</p>${addBtn('err','Rekod kesalahan')}</div>
+  <div class="filters"><input type="search" placeholder="Cari penerangan…" value="${esc(f.q)}" data-f="tajwid.q" aria-label="Cari">
+   <select data-f="tajwid.surah" aria-label="Surah"><option value="">Semua surah</option>${S.map(s=>`<option value="${s.no}" ${f.surah==s.no?'selected':''}>${s.idx}. ${esc(s.name)}</option>`).join('')}</select>
+   <select data-f="tajwid.jenis" aria-label="Jenis"><option value="">Semua jenis</option>${JENIS.map(j=>`<option ${f.jenis===j?'selected':''}>${esc(j)}</option>`).join('')}</select>
+   <select data-f="tajwid.tahap" aria-label="Tahap"><option value="">Semua tahap</option>${TAHAP.map(j=>`<option ${f.tahap===j?'selected':''}>${j}</option>`).join('')}</select>
+   <select data-f="tajwid.pb" aria-label="Status"><option value="">Semua status</option><option value="belum" ${f.pb==='belum'?'selected':''}>Belum diperbaiki</option><option value="sudah" ${f.pb==='sudah'?'selected':''}>Sudah diperbaiki</option></select></div>
+  <div id="listwrap">${listTajwid()}</div>`}
+
+function assessRows(list,showSurah=true){
+  if(!list.length)return '<div class="empty">Belum ada penilaian.</div>';
+  return `<div class="tw"><table class="tbl rs"><thead><tr><th>Tarikh</th>${showSurah?'<th>Surah</th>':''}${RATE.map(r=>`<th title="${r[1]}">${r[1].split(' ')[0]}${r[0]==='tanpa'?' (tanpa mushaf)':''}</th>`).join('')}<th>Purata</th><th>Catatan</th><th></th></tr></thead><tbody>${list.map(a=>`<tr><td data-l="Tarikh">${fmtD(a.tarikh)}</td>${showSurah?`<td data-l="Surah">${slink(a.surah)}</td>`:''}${RATE.map(r=>`<td data-l="${r[1]}">${a[r[0]]}</td>`).join('')}<td data-l="Purata"><span class="score">${f1(sMean(a))}</span></td><td data-l="Catatan" class="note">${esc(a.catatan||'')}</td><td class="ac"><div class="act">${btnE('assess',a.id)}</div></td></tr>`).join('')}</tbody></table></div>`}
+function trendChart(no){
+  const L=(no?assessOf(no):DB.assess.slice().sort(cmpDate));if(L.length<1)return '<div class="empty">Graf akan dipaparkan selepas penilaian pertama direkod.</div>';
+  const last=L.slice(-20);const series=[{name:'Purata',color:COL.em,values:last.map(sMean)}];
+  if(last.length>=1)series.push({name:'Ketepatan tajwid',color:COL.gold,values:last.map(a=>a.tajwid)});
+  return lineChart({labels:last.map(a=>fmtD(a.tarikh).replace(/ \d{4}$/,'')),series,min:0,max:5})+legend(series.map(s=>({l:s.name,c:s.color})))}
+function pgPenilaian(){const f=ui.f.penilaian,no=f.surah?+f.surah:null;const L=(no?assessOf(no):DB.assess.slice()).sort((a,b)=>-cmpDate(a,b));
+  return `<div class="row" style="margin-bottom:14px"><p class="sub sp" style="margin:0">Nilai kualiti bacaan setiap kali mengulang hafazan sesuatu surah (skala 1–5).</p>${addBtn('assess','Penilaian baharu',no?{surah:no}:null)}</div>
+  <div class="filters"><select data-f="penilaian.surah" aria-label="Surah"><option value="">Semua surah</option>${S.map(s=>`<option value="${s.no}" ${f.surah==s.no?'selected':''}>${s.idx}. ${esc(s.name)}</option>`).join('')}</select></div>
+  <div class="card"><h2>Perkembangan penilaian ${no?'– '+esc(byNo(no).name):'(semua surah)'}</h2>${trendChart(no)}</div>
+  <div class="card sec"><h2>Sejarah penilaian <small>${L.length} sesi</small></h2>${assessRows(L,!no)}</div>`}
+
+function murTable(list,showSurah=true){
+  if(!list.length)return '<div class="empty">Belum ada rekod murajaah.</div>';
+  return `<div class="tw"><table class="tbl rs"><thead><tr><th>Tarikh</th>${showSurah?'<th>Surah</th>':''}<th>Ulangan</th><th>Kelancaran</th><th>Seterusnya</th><th>Catatan kelemahan</th><th></th></tr></thead><tbody>${list.map(r=>`<tr><td data-l="Tarikh">${fmtD(r.tarikh)}</td>${showSurah?`<td data-l="Surah">${slink(r.surah)}</td>`:''}<td data-l="Ulangan">${r.ulangan}×</td><td data-l="Kelancaran"><span class="score">${r.kelancaran}</span>/5</td><td data-l="Seterusnya">${fmtD(r.seterusnya)}</td><td data-l="Catatan" class="note">${esc(r.kelemahan||'')}</td><td class="ac"><div class="act">${btnE('mur',r.id)}</div></td></tr>`).join('')}</tbody></table></div>`}
+function pgMurajaah(){const f=ui.f.murajaah,due=dueList(),dueSet=new Set(due.map(x=>x.s.no));
+  const L=DB.murajaah.filter(r=>!f.surah||r.surah===+f.surah).sort((a,b)=>-cmpDate(a,b));
+  const mem=S.filter(s=>isMem(st(s.no)));
+  return `<div class="row" style="margin-bottom:14px"><p class="sub sp" style="margin:0">Peringatan dikira daripada tarikh murajaah terakhir. Surah yang telah dihafal dan lewat diulang kaji akan dipaparkan di bawah. Ambang lama tidak diulang kaji: <b>${DB.settings.ambang} hari</b> (boleh ditukar di Tetapan).</p>${addBtn('mur','Rekod murajaah')}</div>
+  <div class="card"><h2>🔔 Perlu diulang kaji <small>${due.length} surah</small></h2>${due.length?`<div class="tw"><table class="tbl rs"><thead><tr><th>Surah</th><th>Sebab</th><th>Terakhir</th><th>Dijadualkan</th><th></th></tr></thead><tbody>${due.map(x=>`<tr><td data-l="Surah"><b>${slink(x.s.no)}</b> ${pill(st(x.s.no))}</td><td data-l="Sebab">${esc(x.i.reason)}</td><td data-l="Terakhir">${x.i.last?fmtD(x.i.last):'Belum pernah'}</td><td data-l="Jadual">${fmtD(x.i.next)}</td><td class="ac"><div class="act"><button class="btn sm pri" data-act="add" data-e="mur" data-preset='${esc(JSON.stringify({surah:x.s.no}))}'>Rekod murajaah</button></div></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Tiada surah yang perlu diulang kaji sekarang.</div>'}</div>
+  <div class="card sec"><h2>Jadual murajaah semua surah dihafal <small>${mem.length} surah</small></h2>${mem.length?`<div class="tw"><table class="tbl rs"><thead><tr><th>Surah</th><th>Murajaah terakhir</th><th>Hari lepas</th><th>Seterusnya</th><th>Jumlah sesi</th></tr></thead><tbody>${mem.map(s=>{const i=reviewInfo(s.no),n=reviewEvents().filter(e=>e.surah===s.no).length;return `<tr><td data-l="Surah">${slink(s.no)}</td><td data-l="Terakhir">${i.last?fmtD(i.last):'–'}</td><td data-l="Hari">${i.last?dayDiff(i.last,today()):'–'}</td><td data-l="Seterusnya" ${dueSet.has(s.no)?'style="color:var(--red);font-weight:600"':''}>${fmtD(i.next)}</td><td data-l="Sesi">${n}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Tandakan surah sebagai “Sudah hafal” atau “Sudah lancar” untuk memasukkannya ke dalam jadual murajaah.</div>'}</div>
+  <div class="card sec"><div class="row"><h2 style="margin:0">Sejarah murajaah</h2><span class="sp"></span><select class="inp" data-f="murajaah.surah" aria-label="Surah"><option value="">Semua surah</option>${S.map(s=>`<option value="${s.no}" ${f.surah==s.no?'selected':''}>${s.idx}. ${esc(s.name)}</option>`).join('')}</select></div><div style="margin-top:10px">${murTable(L)}</div></div>`}
+
+/* ---------- rekod harian ---------- */
+function dayEntries(date){return {d:DB.daily.filter(x=>x.tarikh===date),m:DB.murajaah.filter(x=>x.tarikh===date)}}
+function dailyRow(d){return `<tr><td data-l="Tarikh">${fmtD(d.tarikh)}</td><td data-l="Hafazan">${d.surah?`${slink(d.surah)} ayat ${d.ayatDari}–${d.ayatHingga}<div class="sub">${d.ayatBaharu} ayat baharu</div>`:'–'}</td><td data-l="Masa">${d.minit?d.minit+' min':'–'}</td><td data-l="Murajaah">${(d.murajaahSurahs||[]).length?d.murajaahSurahs.map(n=>esc(byNo(n).name)).join(', '):'–'}</td><td data-l="Catatan" class="note">${esc(d.catatan||'')}</td><td class="ac"><div class="act">${btnE('day',d.id)}</div></td></tr>`}
+function pgHarian(){
+  const {y,m,sel}=ui.cal,first=new Date(y,m,1),off=(first.getDay()+6)%7,nd=new Date(y,m+1,0).getDate(),t=today();
+  const hasD=new Set(DB.daily.map(d=>d.tarikh)),hasM=new Set([...DB.murajaah.map(d=>d.tarikh),...DB.daily.filter(d=>(d.murajaahSurahs||[]).length).map(d=>d.tarikh)]);
+  let cells='';for(let i=0;i<off;i++)cells+='<button class="o" disabled></button>';
+  for(let d=1;d<=nd;d++){const ds=`${y}-${p2(m+1)}-${p2(d)}`;cells+=`<button data-act="day" data-d="${ds}" class="${ds===t?'today':''} ${ds===sel?'sel':''}" aria-label="${fmtD(ds)}">${d}<span class="dots">${hasD.has(ds)?'<i></i>':''}${hasM.has(ds)?'<i class="g"></i>':''}</span></button>`}
+  const {d:dd,m:mm}=dayEntries(sel);
+  return `<div class="grid g21"><div class="card"><div class="row" style="margin-bottom:12px"><button class="btn sm" data-act="calnav" data-n="-1" aria-label="Bulan sebelum">‹</button><h2 class="sp" style="margin:0;text-align:center;justify-content:center">${BULANP[m]} ${y}</h2><button class="btn sm" data-act="calnav" data-n="1" aria-label="Bulan seterusnya">›</button><button class="btn sm" data-act="calnav" data-n="0">Hari ini</button></div>
+   <div class="cal">${['Isn','Sel','Rab','Kha','Jum','Sab','Ahd'].map(x=>`<div class="h">${x}</div>`).join('')}${cells}</div>
+   <div class="legend" style="margin-top:12px"><span><i class="dot" style="background:var(--em-m)"></i>Hafazan</span><span><i class="dot" style="background:var(--gold)"></i>Murajaah</span></div></div>
+   <div class="card"><h2>${fmtD(sel)}</h2><div class="row" style="margin-bottom:12px">${addBtn('day','Rekod harian',{tarikh:sel})}${addBtn('mur','Murajaah',{tarikh:sel})}</div>
+   ${dd.length||mm.length?`${dd.map(d=>`<div style="padding:8px 0;border-bottom:1px solid #f0e9d9"><div class="row" style="flex-wrap:nowrap"><div class="sp"><b>${d.surah?esc(byNo(d.surah).name)+' · ayat '+d.ayatDari+'–'+d.ayatHingga:'Aktiviti harian'}</b><div class="sub">${d.ayatBaharu} ayat baharu${d.minit?' · '+d.minit+' min':''}${(d.murajaahSurahs||[]).length?' · murajaah: '+d.murajaahSurahs.map(n=>esc(byNo(n).name)).join(', '):''}</div>${d.catatan?`<div class="note">${esc(d.catatan)}</div>`:''}</div><div class="act">${btnE('day',d.id)}</div></div></div>`).join('')}
+   ${mm.map(r=>`<div style="padding:8px 0;border-bottom:1px solid #f0e9d9"><div class="row" style="flex-wrap:nowrap"><div class="sp"><b>Murajaah: ${esc(byNo(r.surah).name)}</b><div class="sub">${r.ulangan}× · kelancaran ${r.kelancaran}/5</div></div><div class="act">${btnE('mur',r.id)}</div></div></div>`).join('')}`:'<div class="empty">Tiada rekod pada tarikh ini.</div>'}</div></div>
+  <div class="card sec"><div class="row"><h2 style="margin:0">Sejarah aktiviti</h2><span class="sp"></span><input class="inp" type="search" placeholder="Cari surah / catatan…" value="${esc(ui.f.harian.q)}" data-f="harian.q" aria-label="Cari"></div><div id="listwrap" style="margin-top:10px">${listHarian()}</div></div>`}
+function listHarian(){const q=ui.f.harian.q.trim().toLowerCase();
+  const L=DB.daily.filter(d=>!q||((d.surah?byNo(d.surah).name:'')+' '+(d.catatan||'')+' '+(d.murajaahSurahs||[]).map(n=>byNo(n).name).join(' ')).toLowerCase().includes(q)).sort((a,b)=>-cmpDate(a,b));
+  if(!L.length)return '<div class="empty">Belum ada rekod harian.</div>';const lim=ui.limit.harian;
+  return `<div class="tw"><table class="tbl rs"><thead><tr><th>Tarikh</th><th>Hafazan</th><th>Masa</th><th>Murajaah</th><th>Catatan</th><th></th></tr></thead><tbody>${L.slice(0,lim).map(dailyRow).join('')}</tbody></table></div>${L.length>lim?`<div style="text-align:center;margin-top:10px"><button class="btn" data-act="more" data-k="harian">Papar lagi (${L.length-lim})</button></div>`:''}`}
+
+/* ---------- butiran surah ---------- */
+function pgDetail(no){
+  const s=byNo(no),k=st(no),oe=openErrs(no),sc=recentScore(no),ri=reviewInfo(no),pr=Math.round(surahProg(no)*100),prev=byNo(no-1),next=byNo(no+1);
+  const E=errsOf(no).sort((a,b)=>-cmpDate(a,b)),A=assessOf(no).reverse(),M=DB.murajaah.filter(r=>r.surah===no).sort((a,b)=>-cmpDate(a,b));
+  return `<div class="row noprint" style="margin-bottom:12px"><a class="btn sm" href="#surah">← Senarai surah</a><span class="sp"></span>${prev?`<a class="btn sm" href="#surah-${prev.no}">‹ ${esc(prev.name)}</a>`:''}${next?`<a class="btn sm" href="#surah-${next.no}">${esc(next.name)} ›</a>`:''}</div>
+  <div class="card" style="border-top:5px solid ${STK(k).c}"><div class="dh"><div class="big">${s.ar}</div><div class="sp"><h2 style="font-size:22px">${s.idx}. ${esc(s.name)}</h2><div class="sub">Surah ke-${s.no} dalam Al-Quran · ${s.ay} ayat</div></div>${pill(k)}</div>
+   <div class="sub" style="margin:16px 0 8px">Kemas kini status hafazan:</div>
+   <div class="sbtns">${STATUS.map(x=>`<button class="sbtn ${x.k===k?'on':''}" style="--c:${x.c}" data-act="status" data-no="${no}" data-s="${x.k}" aria-pressed="${x.k===k}">${x.l}</button>`).join('')}</div>
+   ${DB.status[no]?`<div class="sub" style="margin-top:8px">Status dikemas kini ${fmtTS(DB.status[no].at)}</div>`:''}
+   <div class="grid g3" style="margin-top:16px"><div><div class="sub">Kemajuan hafazan</div>${pbar(pr)}<div class="sub" style="margin-top:3px">${pr}% ${k==='sedang'?`(${coveredAyat(no)}/${s.ay} ayat direkod)`:''}</div></div>
+    <div><div class="sub">Penilaian terkini</div><b class="score" style="font-size:20px">${sc==null?'–':f1(sc)+'/5'}</b></div>
+    <div><div class="sub">Murajaah</div>${ri?`<b>${ri.last?fmtD(ri.last):'Belum pernah'}</b><div class="sub" ${ri.due?'style="color:var(--red)"':''}>Seterusnya: ${fmtD(ri.next)}${ri.due?' · '+esc(ri.reason):''}</div>`:'<span class="sub">Bermula selepas surah dihafal</span>'}</div></div></div>
+  <div class="card sec"><div class="row"><h2 style="margin:0">Kesalahan tajwid <small>${oe.length} belum diperbaiki / ${E.length} jumlah</small></h2><span class="sp"></span>${addBtn('err','Tambah kesalahan',{surah:no})}</div><div style="margin-top:10px">${errTable(E,false)}</div></div>
+  <div class="card sec"><div class="row"><h2 style="margin:0">Penilaian kualiti <small>${A.length} sesi</small></h2><span class="sp"></span>${addBtn('assess','Penilaian baharu',{surah:no})}</div><div style="margin:10px 0">${A.length>1?trendChart(no):''}</div>${assessRows(A,false)}</div>
+  <div class="card sec"><div class="row"><h2 style="margin:0">Murajaah <small>${M.length} rekod</small></h2><span class="sp"></span>${addBtn('mur','Rekod murajaah',{surah:no})}</div><div style="margin-top:10px">${murTable(M,false)}</div></div>`}
+
+/* ---------- laporan ---------- */
+function attention8(){return attention().slice(0,8)}
+function perSurahErr(){return S.map(s=>({s,n:errsOf(s.no).length,o:openErrs(s.no).length})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n||b.o-a.o)}
+function fluentList(){return S.map(s=>{const a=assessOf(s.no).slice(-3);return {s,v:a.length?avg(a.map(sMean)):null,n:assessOf(s.no).length}}).filter(x=>x.v!=null).sort((a,b)=>b.v-a.v||b.n-a.n)}
+function jenisCount(){const j={};DB.errors.forEach(e=>j[e.jenis]=(j[e.jenis]||0)+1);return Object.entries(j).sort((a,b)=>b[1]-a[1])}
+function pgLaporan(){
+  const c=counts(),pct=overallPct(),fl=fluentList().slice(0,6),pe=perSurahErr().slice(0,6),jc=jenisCount(),op=openErrs().sort((a,b)=>({Serius:0,Sederhana:1,Ringan:2}[a.tahap]-{Serius:0,Sederhana:1,Ringan:2}[b.tahap])||-cmpDate(a,b)),at=attention8();
+  const ms=[];for(let i=5;i>=0;i--){const k=monthKey(i);ms.push({k,...monthStats(k)})}
+  const rm=ui.rep.month,mm=monthStats(rm),pk=(()=>{const [y,m]=rm.split('-').map(Number);const d=new Date(y,m-2,1);return d.getFullYear()+'-'+p2(d.getMonth()+1)})(),pm=monthStats(pk);
+  const months=[];for(let i=0;i<12;i++)months.push(monthKey(i));
+  const ev=reviewEvents(),evAvg=avg(DB.murajaah.map(r=>r.kelancaran)),totUl=DB.murajaah.reduce((a,r)=>a+(r.ulangan||0),0);
+  const mur6=ms.map(x=>x.mur);
+  const cum=(()=>{const days={};DB.daily.forEach(d=>days[d.tarikh.slice(0,7)]=(days[d.tarikh.slice(0,7)]||0)+(d.ayatBaharu||0));const ks=Object.keys(days).sort();let t=0;return {labels:ks.map(fmtM),values:ks.map(k=>t+=days[k])}})();
+  return `<div class="row noprint" style="margin-bottom:14px"><p class="sub sp" style="margin:0">Laporan dijana terus daripada rekod anda. Semua angka dikemas kini automatik.</p><button class="btn pri" data-act="pdf">${ico('dl',16)} Export PDF</button><button class="btn" data-act="print">Cetak halaman</button></div>
+  <div class="card"><h2>1. Perkembangan hafazan keseluruhan <small>${Math.round(pct*10)/10}% · ${c.dihafal} daripada ${S.length} surah dihafal</small></h2>
+   <div class="bar big"><i style="width:${pct}%"></i></div>${legend(STATUS.map(s=>({l:s.l,c:s.c,v:c.by[s.k]})))}
+   <div style="margin-top:14px"><div class="sub">Jumlah ayat baharu terkumpul mengikut bulan</div>${cum.values.length?lineChart({labels:cum.labels,series:[{name:'Ayat terkumpul',color:COL.em,values:cum.values}],min:0,max:niceMax(Math.max(...cum.values)),tickEvery:niceMax(Math.max(...cum.values))/4}):'<div class="empty">Akan dipaparkan selepas rekod harian pertama.</div>'}</div></div>
+  <div class="grid g2 sec">
+   <div class="card"><h2>2. Surah paling lancar <small>purata 3 penilaian terkini</small></h2>${hbars(fl.map(x=>({l:x.s.name,v:x.v,txt:f1(x.v)+'/5'})),{max:5})}</div>
+   <div class="card"><h2>3. Surah paling banyak kesalahan</h2>${hbars(pe.map(x=>({l:x.s.name,v:x.n,txt:`${x.n} (${x.o} belum)`,c:COL.gold})))}</div></div>
+  <div class="grid g2 sec">
+   <div class="card"><h2>4. Jenis kesalahan tajwid paling kerap</h2>${hbars(jc.slice(0,8).map(([l,v])=>({l,v})),{color:COL.gold})}</div>
+   <div class="card"><h2>6. Surah perlu perhatian lebih</h2>${at.length?at.map(x=>`<div style="padding:7px 0;border-bottom:1px solid #f0e9d9"><b>${slink(x.s.no)}</b> ${pill(st(x.s.no))}<div class="sub">${x.why.map(esc).join(' · ')}</div></div>`).join(''):'<div class="empty">Tiada surah yang memerlukan perhatian khas. Alhamdulillah.</div>'}</div></div>
+  <div class="card sec"><h2>5. Kesalahan yang belum diperbaiki <small>${op.length} rekod</small></h2>${errTable(op)}</div>
+  <div class="grid g2 sec">
+   <div class="card"><h2>7. Statistik murajaah</h2><div class="row" style="gap:24px;margin-bottom:10px"><div><div class="score" style="font-size:24px">${ev.length}</div><div class="sub">Jumlah sesi</div></div><div><div class="score" style="font-size:24px">${totUl}</div><div class="sub">Jumlah ulangan</div></div><div><div class="score" style="font-size:24px">${f1(evAvg)}</div><div class="sub">Purata kelancaran</div></div></div>
+    ${barChart({labels:ms.map(x=>fmtM(x.k)),series:[{name:'Sesi murajaah',color:COL.gold,values:mur6}]})}</div>
+   <div class="card"><h2>8. Perbandingan prestasi bulanan</h2>${barChart({labels:ms.map(x=>fmtM(x.k)),series:[{name:'Ayat baharu',color:COL.em,values:ms.map(x=>x.ayat)},{name:'Murajaah',color:COL.gold,values:ms.map(x=>x.mur)}]})}${legend([{l:'Ayat baharu',c:COL.em},{l:'Sesi murajaah',c:COL.gold}])}</div></div>
+  <div class="card sec"><div class="row"><h2 style="margin:0">Ringkasan prestasi bulanan</h2><span class="sp"></span><select class="inp" data-f="rep.month" aria-label="Pilih bulan">${months.map(k=>`<option value="${k}" ${k===rm?'selected':''}>${fmtM(k)}</option>`).join('')}</select></div>
+   <div class="tw" style="margin-top:10px"><table class="tbl"><thead><tr><th>Petunjuk</th><th>${fmtM(rm)}</th><th>${fmtM(pk)}</th><th>Perubahan</th></tr></thead><tbody>
+   ${[['Ayat baharu dihafal','ayat'],['Hari aktif menghafal','hari'],['Minit hafazan','minit'],['Sesi murajaah','mur'],['Sesi penilaian','nilai'],['Purata penilaian (1–5)','skor'],['Kesalahan direkod','salah']].map(([l,k])=>{const a=mm[k],b=pm[k],d=(a!=null&&b!=null)?a-b:null;return `<tr><td>${l}</td><td><b>${k==='skor'?f1(a):a}</b></td><td>${k==='skor'?f1(b):b}</td><td>${d==null?'–':d===0?'–':`<span style="color:${(k==='salah'?d<0:d>0)?'var(--em)':'var(--red)'}">${d>0?'▲ +':'▼ '}${+d.toFixed(1)}</span>`}</td></tr>`}).join('')}</tbody></table></div></div>`}
+
+/* ---------- tetapan ---------- */
+function pgTetapan(){
+  const L=DB.history.filter(h=>!ui.f.log.ent||h.entity===ui.f.log.ent),ents=[...new Set(DB.history.map(h=>h.entity))],lim=ui.limit.log,bk=DB.settings.lastBackup;
+  return `<div class="grid g2">
+   <div class="card"><h2>Profil & peringatan</h2><div class="fld" style="margin-bottom:12px"><label for="sNama">Nama (untuk sapaan)</label><input class="inp" id="sNama" value="${esc(DB.settings.nama)}"></div>
+    <div class="fld" style="margin-bottom:12px"><label for="sAmb">Peringatan murajaah jika tidak diulang kaji selama (hari)</label><input class="inp" id="sAmb" type="number" min="1" max="365" value="${DB.settings.ambang}"></div>
+    <button class="btn pri" data-act="savesettings">Simpan tetapan</button></div>
+   <div class="card"><h2>Sandaran & pulihkan data</h2>
+    <p class="sub" style="margin-top:0">Data disimpan di dalam pelayar ini (kekal selepas refresh/tutup pelayar). Sandaran terakhir: <b>${bk?fmtTS(bk):'belum pernah'}</b>.</p>
+    <div class="row"><button class="btn pri" data-act="bk-dl">${ico('dl',16)} Muat turun sandaran</button><button class="btn" data-act="bk-copy">Salin sebagai teks</button></div>
+    <div class="row" style="margin-top:12px"><label class="btn" style="cursor:pointer">Pulihkan daripada fail<input type="file" accept=".json,application/json" data-restore hidden></label><button class="btn" data-act="restore-text">Pulihkan daripada teks</button></div>
+    <p class="sub">Memulihkan akan menggantikan semua data semasa. Salinan data semasa disimpan automatik sebelum itu.</p></div></div>
+  <div class="card sec"><div class="row"><h2 style="margin:0">Sejarah perubahan <small>${L.length} entri</small></h2><span class="sp"></span><select class="inp" data-f="log.ent" aria-label="Penapis"><option value="">Semua jenis</option>${ents.map(e=>`<option ${ui.f.log.ent===e?'selected':''}>${esc(e)}</option>`).join('')}</select></div>
+   <div class="hist" style="margin-top:8px">${L.length?`<ul>${L.slice(0,lim).map(h=>`<li><span class="tag ${h.action==='Padam'?'x':h.action==='Tambah'?'r':h.action==='Ubah'||h.action==='Status'?'s':''}">${esc(h.action)}</span> <b>${esc(h.entity)}</b> — ${esc(h.summary)}<small>${fmtTS(h.ts)}</small>${h.changes?`<small style="white-space:pre-wrap">${esc(h.changes)}</small>`:''}</li>`).join('')}</ul>${L.length>lim?`<div style="text-align:center;margin-top:10px"><button class="btn" data-act="more" data-k="log">Papar lagi</button></div>`:''}`:'<div class="empty">Belum ada perubahan direkod.</div>'}</div></div>
+  <div class="card sec" style="border-color:#efb7a9"><h2 style="color:var(--red)">Zon bahaya</h2><p class="sub" style="margin-top:0">Memadam semua data hafazan secara kekal daripada pelayar ini. Buat sandaran dahulu.</p><button class="btn dng" data-act="wipe">Padam semua data…</button></div>`}
+
+/* ============================================================
+   EKSPORT PDF (penjana PDF ringkas tanpa pustaka luar)
+   ============================================================ */
+function wrap(t,w){const out=[];String(t).split('\n').forEach(par=>{let line='';par.split(' ').forEach(wd=>{if((line+' '+wd).trim().length>w){out.push(line);line=wd}else line=(line+' '+wd).trim()});out.push(line)});return out}
+const padR=(s,n)=>String(s).slice(0,n).padEnd(n),padL=(s,n)=>String(s).slice(-n).padStart(n);
+const tbar=(v,m,w=20)=>'#'.repeat(Math.round(Math.max(0,v)/(m||1)*w)).padEnd(w,'.');
+function reportLines(){
+  const L=[],H=t=>{L.push({t:'',s:6});L.push({t:t.toUpperCase(),b:1,s:10.5})},P=(t,w=92)=>wrap(t,w).forEach(x=>L.push({t:x})),R=t=>L.push({t});
+  const c=counts(),pct=overallPct();
+  L.push({t:'LAPORAN HAFAZAN AL-QURAN - JUZUK 30',b:1,s:15});L.push({t:'Dijana pada '+fmtD(today())+(DB.settings.nama?'  |  '+DB.settings.nama:''),s:9});
+  H('1. Ringkasan keseluruhan');R(`Pencapaian hafazan (berdasarkan ayat) : ${pct.toFixed(1)}%  ${tbar(pct,100)}`);
+  R(`Telah dihafal ${c.dihafal}/${S.length} | Sedang menghafal ${c.sedang} | Belum mula ${c.belum} | Telah lancar ${c.lancar}`);
+  STATUS.forEach(s=>R(`  ${padR(s.l,20)} ${padL(c.by[s.k],3)}  ${tbar(c.by[s.k],S.length)}`));
+  R(`Sesi hafazan: ${DB.daily.length} | Ayat baharu: ${DB.daily.reduce((a,d)=>a+(d.ayatBaharu||0),0)} | Sesi murajaah: ${reviewEvents().length} | Kesalahan direkod: ${DB.errors.length} (belum diperbaiki ${openErrs().length})`);
+  H('2. Status setiap surah');R(`${padR('No',3)} ${padR('Surah',16)} ${padL('Ayat',4)}  ${padR('Status',17)} ${padL('Salah*',6)} ${padL('Skor',5)}  Murajaah terakhir`);R('-'.repeat(88));
+  S.forEach(s=>{const ri=reviewInfo(s.no),sc=recentScore(s.no);R(`${padR(s.idx,3)} ${padR(s.name,16)} ${padL(s.ay,4)}  ${padR(STK(st(s.no)).l,17)} ${padL(openErrs(s.no).length,6)} ${padL(sc==null?'-':f1(sc),5)}  ${ri&&ri.last?fmtD(ri.last):'-'}`)});R('* kesalahan belum diperbaiki; Skor = penilaian terkini (1-5)');
+  H('3. Surah paling lancar (purata 3 penilaian terkini)');const fl=fluentList().slice(0,5);fl.length?fl.forEach(x=>R(`  ${padR(x.s.name,18)} ${f1(x.v)}/5  ${tbar(x.v,5)}`)):R('  Tiada penilaian.');
+  H('4. Surah paling banyak kesalahan');const pe=perSurahErr().slice(0,5);pe.length?pe.forEach(x=>R(`  ${padR(x.s.name,18)} ${padL(x.n,3)} rekod (${x.o} belum diperbaiki)`)):R('  Tiada kesalahan direkod.');
+  H('5. Jenis kesalahan tajwid paling kerap');const jc=jenisCount();jc.length?jc.slice(0,8).forEach(([l,v])=>R(`  ${padR(l,22)} ${padL(v,3)}  ${tbar(v,jc[0][1])}`)):R('  Tiada data.');
+  H('6. Kesalahan yang belum diperbaiki');const op=openErrs().sort((a,b)=>-cmpDate(a,b));
+  if(!op.length)R('  Tiada.');op.slice(0,40).forEach(e=>{P(`- ${byNo(e.surah).name} ayat ${e.ayat} [${e.jenis}; ${e.tahap}; ${fmtD(e.tarikh)}] ${e.penerangan}${e.pembetulan?' | Pembetulan: '+e.pembetulan:''}`,90)});if(op.length>40)R(`  ... dan ${op.length-40} lagi`);
+  H('7. Surah yang perlu diberi lebih perhatian');const at=attention8();at.length?at.forEach(x=>P(`- ${x.s.name}: ${x.why.join('; ')}`)):R('  Tiada.');
+  H('8. Peringatan murajaah');const du=dueList();du.length?du.forEach(x=>R(`  ${padR(x.s.name,16)} ${x.i.reason}`)):R('  Tiada surah tertunggak.');
+  H('9. Perbandingan prestasi bulanan (6 bulan)');R(`${padR('Bulan',10)} ${padL('Ayat',5)} ${padL('Murajaah',9)} ${padL('Minit',6)} ${padL('Skor',5)} ${padL('Salah',6)}`);
+  for(let i=5;i>=0;i--){const k=monthKey(i),m=monthStats(k);R(`${padR(fmtM(k),10)} ${padL(m.ayat,5)} ${padL(m.mur,9)} ${padL(m.minit,6)} ${padL(m.skor==null?'-':f1(m.skor),5)} ${padL(m.salah,6)}`)}
+  return L}
+function pdfEsc(t){return String(t).replace(/[–—]/g,'-').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[^\x20-\x7e\xa0-\xff]/g,'?').replace(/([\\()])/g,'\\$1')}
+function buildPDF(lines){
+  const W=595,H=842,M=42,pages=[[]];let y=H-M;
+  lines.forEach(l=>{const sz=l.s||9,lh=sz*1.42;if(y-lh<M+8){pages.push([]);y=H-M}y-=sz;pages[pages.length-1].push({...l,sz,y});y-=lh-sz});
+  let out='%PDF-1.4\n';const offs=[],n=pages.length;
+  const add=b=>{offs.push(out.length);out+=`${offs.length} 0 obj\n${b}\nendobj\n`};
+  add('<< /Type /Catalog /Pages 2 0 R >>');add(`<< /Type /Pages /Kids [${pages.map((_,i)=>`${5+2*i} 0 R`).join(' ')}] /Count ${n} >>`);
+  add('<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>');add('<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>');
+  pages.forEach((pg,i)=>{add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6+2*i} 0 R >>`);
+    const c=pg.map(l=>`BT /${l.b?'F2':'F1'} ${l.sz} Tf ${M} ${l.y.toFixed(1)} Td (${pdfEsc(l.t)}) Tj ET`).join('\n')+`\nBT /F1 8 Tf ${M} 22 Td (Halaman ${i+1} / ${n}) Tj ET`;
+    add(`<< /Length ${c.length} >>\nstream\n${c}\nendstream`)});
+  const xr=out.length;out+=`xref\n0 ${offs.length+1}\n0000000000 65535 f \n`+offs.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${offs.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+  const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;return new Blob([u],{type:'application/pdf'})}
+function downloadBlob(name,blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+
+/* ============================================================
+   SANDARAN / PULIH
+   ============================================================ */
+const exportJSON=()=>JSON.stringify({app:'hafazan-juzuk30',exportedAt:new Date().toISOString(),data:DB},null,1);
+function markBackup(){DB.settings.lastBackup=new Date().toISOString();log('Sistem','Sistem','Sandaran data dibuat');save()}
+function doRestore(text){
+  let o;try{o=JSON.parse(text)}catch(e){return toast('Fail/teks bukan JSON yang sah.',true)}
+  const d=o&&o.data?o.data:o;if(!d||typeof d!=='object'||!Array.isArray(d.errors)||!Array.isArray(d.daily)||typeof d.status!=='object')return toast('Format sandaran tidak dikenali.',true);
+  const nd=normalize(d),sum=`${nd.errors.length} kesalahan, ${nd.assess.length} penilaian, ${nd.murajaah.length} murajaah, ${nd.daily.length} rekod harian`;
+  confirmBox(`Pulihkan data (${sum})?<br><span class="sub">Data semasa akan digantikan. Salinan data semasa disimpan sebagai sandaran automatik.</span>`,()=>{
+    try{localStorage.setItem(KEY+':prev',JSON.stringify(DB))}catch(e){}
+    DB=nd;log('Sistem','Sistem','Data dipulihkan daripada sandaran ('+sum+')');save();render();toast('Data berjaya dipulihkan')},'Pulihkan')}
+
+/* ============================================================
+   ROUTER & RENDER
+   ============================================================ */
+function route(){const h=location.hash.slice(1)||'dashboard',m=h.match(/^surah-(\d+)$/);if(m&&byNo(m[1]))return{p:'detail',no:+m[1]};return PAGES[h]?{p:h}:{p:'dashboard'}}
+function render(keep){
+  const r=route(),y=window.scrollY;
+  $('#view').innerHTML=r.p==='detail'?pgDetail(r.no):PAGES[r.p].fn();
+  const title=r.p==='detail'?byNo(r.no).name:PAGES[r.p].t;$('#pgTitle').textContent=title;document.title=title+' · Hafazan Juzuk 30';
+  const due=dueList().length;
+  $('#nav').innerHTML=Object.entries(PAGES).map(([k,v])=>`<a href="#${k}" class="${(r.p===k||(k==='surah'&&r.p==='detail'))?'on':''}">${ico(v.i,19)}<span>${v.t}</span>${k==='murajaah'&&due?`<span class="bdg">${due}</span>`:''}</a>`).join('');
+  $('#sideFoot').textContent=memOnly?'⚠ Storan tidak aktif':'Data disimpan dalam pelayar ini';
+  $('#todayLbl').textContent=fmtD(today());
+  window.scrollTo(0,keep?y:0);
+}
+function refreshList(){const w=$('#listwrap');if(!w)return render(true);const p=route().p;w.innerHTML=({surah:listSurah,tajwid:listTajwid,harian:listHarian})[p]();}
+
+/* ============================================================
+   EVENT
+   ============================================================ */
+const ACT={
+ menu(){document.body.classList.toggle('open')},
+ close(){closeModal()},
+ modalbg(el,e){if(e.target===el)closeModal()},
+ go(el){location.hash=el.dataset.to},
+ rate(el){const wrap=el.parentElement,v=+el.dataset.v;wrap.previousElementSibling.value=v;$$('button',wrap).forEach((b,i)=>b.classList.toggle('on',i<v));
+   wrap.previousElementSibling.dispatchEvent(new Event('change',{bubbles:true}));
+   },
+ add(el){openEnt(el.dataset.e,null,el.dataset.preset?JSON.parse(el.dataset.preset):null)},
+ edit(el){openEnt(el.dataset.e,el.dataset.id)},
+ del(el){delEnt(el.dataset.e,el.dataset.id)},
+ status(el){setStatus(+el.dataset.no,el.dataset.s)},
+ togfix(el){const e=DB.errors.find(x=>x.id===el.dataset.id);if(!e)return;e.status=e.status==='sudah'?'belum':'sudah';e.updatedAt=new Date().toISOString();log('Kesalahan tajwid','Ubah',ENT.err.sum(e),'Status pembetulan → '+(e.status==='sudah'?'Sudah diperbaiki':'Belum diperbaiki'));save();render(true)},
+ period(el){ui.dash.period=el.dataset.p;render(true)},
+ day(el){ui.cal.sel=el.dataset.d;render(true)},
+ calnav(el){const n=+el.dataset.n;if(n===0){const d=new Date();ui.cal={y:d.getFullYear(),m:d.getMonth(),sel:today()}}else{let m=ui.cal.m+n,y=ui.cal.y;if(m<0){m=11;y--}if(m>11){m=0;y++}ui.cal.m=m;ui.cal.y=y}render(true)},
+ more(el){ui.limit[el.dataset.k]+=30;render(true)},
+ savesettings(){const a=Math.max(1,Math.min(365,+$('#sAmb').value||14));DB.settings.nama=$('#sNama').value.trim();DB.settings.ambang=a;log('Sistem','Ubah','Tetapan dikemas kini');save();render(true);toast('Tetapan disimpan')},
+ 'bk-dl'(){const d=new Date();downloadBlob(`hafazan-juzuk30-sandaran-${ymd(d)}.json`,new Blob([exportJSON()],{type:'application/json'}));markBackup();render(true);toast('Sandaran dimuat turun. Semak folder Muat Turun anda.')},
+ 'bk-copy'(){const t=exportJSON(),done=()=>{markBackup();render(true);toast('Sandaran disalin ke papan klip')};
+   const fb=()=>openForm({title:'Salin teks sandaran',fields:[{k:'t',label:'Teks sandaran (Pilih semua & salin, simpan dalam fail .json)',type:'textarea',full:1}],values:{t},submit:'Selesai',onSave:()=>{markBackup();render(true)}});
+   (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).then(done,fb):fb())},
+ 'restore-text'(){openForm({title:'Pulihkan daripada teks',fields:[{k:'t',label:'Tampal kandungan sandaran (JSON)',type:'textarea',req:1,full:1}],submit:'Semak & pulihkan',onSave:v=>setTimeout(()=>doRestore(v.t),0)})},
+ wipe(){openForm({title:'Padam semua data',small:1,submit:'Padam semua',fields:[{k:'c',label:'Taip PADAM untuk mengesahkan',req:1,full:1}],validate:v=>v.c==='PADAM'?'':'Pengesahan tidak sepadan.',
+   onSave:()=>{try{localStorage.setItem(KEY+':prev',JSON.stringify(DB))}catch(e){}DB=blank();save();render();toast('Semua data telah dipadam')}})},
+ pdf(){try{const b=buildPDF(reportLines());downloadBlob(`laporan-hafazan-juzuk30-${today()}.pdf`,b);toast('Laporan PDF dijana')}catch(e){console.error(e);toast('Gagal menjana PDF',true)}},
+ print(){try{window.print()}catch(e){toast('Cetakan tidak disokong di sini',true)}}
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=ACT[el.dataset.act];if(a){if(el.tagName==='A')e.preventDefault();a(el,e)}});
+document.addEventListener('click',e=>{if(document.body.classList.contains('open')&&e.target.closest('#nav a'))document.body.classList.remove('open');else if(document.body.classList.contains('open')&&!e.target.closest('#side')&&!e.target.closest('#menuBtn'))document.body.classList.remove('open')});
+function setF(path,val){const [a,b]=path.split('.');if(a==='rep')ui.rep[b]=val;else ui.f[a][b]=val}
+document.addEventListener('input',e=>{const el=e.target;if(el.dataset.f&&el.type==='search'){setF(el.dataset.f,el.value);refreshList()}});
+document.addEventListener('change',e=>{const el=e.target;
+  if(el.dataset.f&&el.type!=='search'){setF(el.dataset.f,el.value);const w=$('#listwrap');(['tajwid.','surah.'].some(p=>el.dataset.f.startsWith(p))&&w)?refreshList():render(true)}
+  if(el.dataset.qs){setStatus(+el.dataset.qs,el.value)}
+  if(el.dataset.restore!==undefined&&el.files[0]){const rd=new FileReader();rd.onload=()=>doRestore(rd.result);rd.readAsText(el.files[0]);el.value=''}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+window.addEventListener('hashchange',()=>{closeModal();render()});
+
+/* ============================================================
+   MULA
+   ============================================================ */
+load();
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+render();
+</script>
+
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script></body>
+</html>

@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Aplikasi web peribadi untuk merekod dan memantau hafazan 37 surah Juzuk 30 (An-Naba' hingga An-Nas). Anda menanda status hafazan, merekod kesalahan tajwid, menilai kualiti bacaan, menjadualkan murajaah, mencatat rekod harian dan melihat laporan bergraf. Reka bentuk minimalis hijau zamrud, putih dan beige dengan sidebar. Juga dikenali sebagai tracker hafazan atau pengurus murajaah Al-Quran.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
+<style>body.ro [data-act]:not([data-act=menu]):not([data-act=close]):not([data-act=modalbg]):not([data-act=go]):not([data-act=period]):not([data-act=day]):not([data-act=calnav]):not([data-act=more]):not([data-act=pdf]):not([data-act=print]),body.ro [data-qs],body.ro #profSel{display:none!important}.robar{background:#fff8e1;border:1px solid #ecd9a0;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px}
 :root{
   --em:#0f6b4f; --em-d:#0a4a37; --em-l:#e3f1ea; --em-m:#2e9e6b;
   --beige:#f6f0e3; --beige-d:#e9dfc8; --gold:#b8892b; --gold-l:#f3e7c6;
@@ -488,6 +488,20 @@ function snapData(off,note){
     jc:(()=>{const c={};DB.errors.forEach(e=>c[e.jenis]=(c[e.jenis]||0)+1);return Object.entries(c).sort((p,q)=>q[1]-p[1]).slice(0,6)})()};
 }
 const parentUrl=(off,note)=>location.href.split('#')[0]+'#lihat='+b64e(snapData(off,note));
+const u8b=u=>{let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const b8u=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function packDB(note){
+  const d=JSON.parse(JSON.stringify(DB));d.history=[];d.daily=d.daily.sort((a,b)=>a.tarikh<b.tarikh?-1:1).slice(-180);d.settings={nama:DB.settings.nama||'',ambang:DB.settings.ambang,nt:note||'',g:today()};
+  const raw=new TextEncoder().encode(JSON.stringify(d));
+  if(typeof CompressionStream==='undefined')return 'r.'+u8b(raw);
+  const cs=new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw')));return 'z.'+u8b(new Uint8Array(await cs.arrayBuffer()));
+}
+async function unpackDB(t){
+  const k=t.slice(0,2),b=b8u(t.slice(2));
+  if(k==='r.')return JSON.parse(new TextDecoder().decode(b));
+  const ds=new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw')));return JSON.parse(await ds.text());
+}
+const readUrl=async note=>location.href.split('#')[0]+'#baca='+await packDB(note);
 function showParent(t){
   let o;try{o=b64d(t)}catch(e){document.body.innerHTML='<div style="padding:30px;font-family:sans-serif">Pautan tidak sah atau tidak lengkap. Minta guru hantar pautan baharu.</div>';return}
   const es=o.es||[],sc={};(o.sc||[]).forEach(x=>sc[x[0]]=x);
@@ -831,7 +845,8 @@ function render(keep){
   const title=r.p==='detail'?byNo(r.no).name:PAGES[r.p].t;$('#pgTitle').textContent=title;document.title=title+' · Hafazan Juzuk 30';
   const due=dueList().length;
   $('#nav').innerHTML=Object.entries(PAGES).map(([k,v])=>`<a href="#${k}" class="${(r.p===k||(k==='surah'&&r.p==='detail'))?'on':''}">${ico(v.i,19)}<span>${v.t}</span>${k==='murajaah'&&due?`<span class="bdg">${due}</span>`:''}</a>`).join('');
-  $('#sideFoot').textContent=memOnly?'⚠ Storan tidak aktif':'Data disimpan dalam pelayar ini';
+  $('#sideFoot').textContent=window.RO?'Paparan baca sahaja':memOnly?'⚠ Storan tidak aktif':'Data disimpan dalam pelayar ini';
+  if(window.RO)$('#view').insertAdjacentHTML('afterbegin',`<div class="robar"><b>Paparan baca sahaja</b> · dikemas kini ${fmtD(DB.settings.g)}${DB.settings.nt?`<div style="margin-top:6px;white-space:pre-wrap"><b>Catatan guru:</b> ${esc(DB.settings.nt)}</div>`:''}</div>`);
   $('#todayLbl').textContent=fmtD(today());
   $('#profSel').innerHTML=PR.list.map((p,i)=>`<option value="${p.id}" ${p.id===PR.cur?'selected':''}>${esc(p.name||(DB.settings.nama&&p.id===PR.cur?DB.settings.nama:'Murid '+(i+1)))}</option>`).join('')+'<option value="__new">+ Tambah murid…</option>';
   window.scrollTo(0,keep?y:0);
@@ -843,8 +858,8 @@ function refreshList(){const w=$('#listwrap');if(!w)return render(true);const p=
    ============================================================ */
 const ACT={
  wk(el){ui.wkNote=($('#wkNote')||{}).value||'';ui.wk=Math.min(0,ui.wk+ +el.dataset.n);render(true)},
- wklink(){const n=DB.settings.nama||'anak anda';location.href='https://wa.me/?text='+encodeURIComponent('Assalamualaikum. Laporan hafazan mingguan '+n+':\n'+parentUrl(ui.wk,ui.wkNote))},
- wklinkcopy(){const t=parentUrl(ui.wk,ui.wkNote),done=()=>toast('Pautan disalin'),fb=()=>{prompt('Salin pautan ini:',t)};(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).then(done,fb):fb())},
+ async wklink(){const n=DB.settings.nama||'anak anda',u=await readUrl(ui.wkNote);location.href='https://wa.me/?text='+encodeURIComponent('Assalamualaikum. Laporan hafazan '+n+':\n'+u)},
+ async wklinkcopy(){const t=await readUrl(ui.wkNote),done=()=>toast('Pautan disalin ('+t.length+' aksara)'),fb=()=>{prompt('Salin pautan ini:',t)};(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).then(done,fb):fb())},
  wkwa(){const t=$('#wkTxt').value;location.href='https://wa.me/?text='+encodeURIComponent(t)},
  wkcopy(){const t=$('#wkTxt').value,done=()=>toast('Teks disalin. Tampal dalam WhatsApp.'),fb=()=>{$('#wkTxt').select();try{document.execCommand('copy');done()}catch(e){toast('Tekan lama pada teks dan pilih Salin',true)}};(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).then(done,fb):fb())},
  menu(){document.body.classList.toggle('open')},
@@ -890,7 +905,14 @@ window.addEventListener('hashchange',()=>{closeModal();render()});
    ============================================================ */
 document.addEventListener('input',e=>{if(e.target.id==='wkNote'){ui.wkNote=e.target.value;$('#wkTxt').value=weekText(ui.wk,ui.wkNote)}});
 document.addEventListener('change',e=>{if(e.target.id==='profSel'){if(e.target.value==='__new'){const n=(prompt('Nama murid baharu:')||'').trim();if(!n){render(true);return}const id=Date.now().toString(36);PR.list.push({id,name:n});PR.cur=id}else PR.cur=e.target.value;savePR();location.hash='';location.reload()}});
-if(/^#lihat=/.test(location.hash)){window.PARENT=true;showParent(location.hash.slice(7))}else{load();{const p=PR.list.find(x=>x.id===PR.cur);if(!DB.settings.nama&&p&&p.name)DB.settings.nama=p.name}
+const roHash=location.hash.startsWith('#baca=')?location.hash.slice(6):null;
+if(roHash){try{sessionStorage.setItem('ro-data',roHash)}catch(e){}history.replaceState(null,'',location.pathname+'#dashboard')}
+const roData=roHash||(()=>{try{return sessionStorage.getItem('ro-data')}catch(e){return null}})();
+if(/^#lihat=/.test(location.hash)){window.PARENT=true;showParent(location.hash.slice(7))}
+else if(roData){
+  window.RO=true;memOnly=true;document.body.classList.add('ro');delete PAGES.tetapan;delete PAGES.mingguan;
+  unpackDB(roData).then(d=>{DB=normalize(d);render()}).catch(()=>{document.body.innerHTML='<div style="padding:30px;font-family:sans-serif">Pautan tidak sah atau tidak lengkap. Minta guru hantar pautan baharu.</div>'});
+}else{load();{const p=PR.list.find(x=>x.id===PR.cur);if(!DB.settings.nama&&p&&p.name)DB.settings.nama=p.name}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 render();}
 </script>

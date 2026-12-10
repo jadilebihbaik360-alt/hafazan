@@ -479,23 +479,31 @@ function snapData(off,note){
   const ds=DB.daily.filter(d=>inR(d.tarikh)),ev=reviewEvents().filter(e=>inR(e.date)),as=DB.assess.filter(x=>inR(x.tarikh)),er=DB.errors.filter(e=>inR(e.tarikh)),c=counts();
   return {n:DB.settings.nama||'',g:today(),a,b,hr:new Set(ds.map(d=>d.tarikh)).size,ay:ds.reduce((x,d)=>x+(d.ayatBaharu||0),0),mn:ds.reduce((x,d)=>x+(d.minit||0),0),mu:ev.length,
     as:as.length,sk:as.length?+avg(as.map(sMean)).toFixed(1):null,er:er.length,oe:openErrs().length,pc:+overallPct().toFixed(1),dh:c.dihafal,sd:c.sedang,due:dueList().length,nt:note||'',
-    st:S.map(x=>STATUS.findIndex(y=>y.k===st(x.no))).join('')};
+    st:S.map(x=>STATUS.findIndex(y=>y.k===st(x.no))).join(''),
+    es:DB.errors.slice().sort((x,y)=>(x.status==='sudah')-(y.status==='sudah')||cmpDate(y,x)).slice(0,60).map(e=>[e.surah,e.ayat||'',e.jenis||'',e.tahap||'',e.status==='sudah'?1:0,e.tarikh,String(e.penerangan||'').slice(0,110),String(e.pembetulan||'').slice(0,110)]),
+    sc:S.map(x=>{const l=assessOf(x.no).slice(-1)[0];return l?[x.no,+sMean(l).toFixed(1),l.tarikh]:null}).filter(Boolean)};
 }
 const parentUrl=(off,note)=>location.href.split('#')[0]+'#lihat='+b64e(snapData(off,note));
 function showParent(t){
   let o;try{o=b64d(t)}catch(e){document.body.innerHTML='<div style="padding:30px;font-family:sans-serif">Pautan tidak sah atau tidak lengkap. Minta guru hantar pautan baharu.</div>';return}
-  const chip=(x,i)=>{const k=STATUS[+o.st[i]]||STATUS[0];return `<div style="background:${k.c};color:#fff;border-radius:8px;padding:6px 8px;font-size:12px"><b>${x.no}</b> ${esc(x.name)}</div>`};
-  const row=(l,v)=>`<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #f0e9d9"><span>${l}</span><b>${v}</b></div>`;
+  const es=o.es||[],sc={};(o.sc||[]).forEach(x=>sc[x[0]]=x);
+  const css='<style>*{box-sizing:border-box}.pv{max-width:640px;margin:0 auto;padding:14px;font-family:-apple-system,system-ui,sans-serif;color:#1d2b26}.pc{background:#fff;border-radius:16px;padding:16px;margin-top:12px}.pv details{border-bottom:1px solid #f0e9d9}.pv summary{display:flex;align-items:center;gap:10px;padding:13px 2px;cursor:pointer;list-style:none;font-size:16px}.pv summary::-webkit-details-marker{display:none}.pv summary::after{content:"›";margin-left:auto;color:#8a948f;font-size:20px;transition:transform .15s}.pv details[open] summary::after{transform:rotate(90deg)}.chip{border-radius:99px;color:#fff;font-size:12px;padding:3px 10px;white-space:nowrap}.dt{padding:2px 2px 14px 34px;font-size:14px}.er{background:#faf6ec;border-radius:10px;padding:9px 11px;margin-top:7px}</style>';
+  const stat=(n,l)=>`<div style="flex:1;text-align:center"><div style="font-size:24px;font-weight:700;color:#0f6b4f">${n}</div><div style="font-size:12px;color:#5d6d66">${l}</div></div>`;
+  const row=S.map((x,i)=>{
+    const k=STATUS[+o.st[i]]||STATUS[0],my=es.filter(e=>e[0]===x.no),open=my.filter(e=>!e[4]).length,ass=sc[x.no];
+    return `<details><summary><b style="width:28px;color:#8a948f;font-weight:600">${x.no}</b><span style="flex:1">${esc(x.name)}</span>${open?`<span title="Kesalahan tajwid belum dibaiki" style="background:#fde8de;color:#b34a1a;border-radius:99px;font-size:12px;padding:3px 8px">${open} salah</span>`:''}<span class="chip" style="background:${k.c}">${esc(k.l)}</span></summary>
+    <div class="dt"><div><b>Tahap:</b> ${esc(k.l)}</div><div style="margin-top:4px"><b>Markah penilaian terkini:</b> ${ass?`${ass[1]} / 5 (${fmtD(ass[2])})`:'Belum dinilai'}</div>
+    <div style="margin-top:10px"><b>Kesalahan tajwid</b>${my.length?my.map(e=>`<div class="er"><div><b>Ayat ${esc(e[1])}</b> · ${esc(e[2])} · ${esc(e[3])} · <span style="color:${e[4]?'#2e8f5b':'#b34a1a'}">${e[4]?'Sudah diperbaiki':'Belum diperbaiki'}</span></div>${e[6]?`<div style="margin-top:3px">${esc(e[6])}</div>`:''}${e[7]?`<div style="margin-top:3px;color:#0f6b4f">Pembetulan: ${esc(e[7])}</div>`:''}<div style="font-size:12px;color:#8a948f;margin-top:3px">${fmtD(e[5])}</div></div>`).join(''):'<div style="color:#5d6d66;margin-top:4px">Tiada kesalahan direkod.</div>'}</div></div></details>`}).join('');
   document.title='Laporan Hafazan '+o.n;
-  document.body.innerHTML=`<div style="max-width:680px;margin:0 auto;padding:16px;font-family:-apple-system,system-ui,sans-serif;color:#1d2b26;background:#faf6ec;min-height:100vh">
-  <div style="background:#0f6b4f;color:#fff;border-radius:16px;padding:18px"><div style="opacity:.8;font-size:13px">Laporan Hafazan Juzuk 30</div><div style="font-size:24px;font-weight:700;margin:4px 0">${esc(o.n||'Murid')}</div><div style="opacity:.85;font-size:13px">${fmtD(o.a)} – ${fmtD(o.b)} · dikemas kini ${fmtD(o.g)}</div></div>
-  <div style="background:#fff;border-radius:16px;padding:16px;margin-top:14px"><div style="font-weight:700;margin-bottom:8px">Pencapaian keseluruhan</div><div style="background:#ebe4d2;border-radius:99px;height:14px"><div style="width:${Math.min(100,o.pc)}%;height:100%;border-radius:99px;background:#0f6b4f"></div></div>
-  <div style="margin-top:6px"><b style="font-size:22px">${o.pc}%</b> &nbsp;${o.dh} daripada ${S.length} surah dihafal · ${o.sd} sedang dihafal</div></div>
-  <div style="background:#fff;border-radius:16px;padding:6px 16px;margin-top:14px"><div style="font-weight:700;padding:10px 0 2px">Minggu ini</div>${row('Hari menghafal',o.hr+' / 7'+(o.mn?` (${o.mn} minit)`:''))}${row('Ayat baharu dihafal',o.ay)}${row('Murajaah (ulang kaji)',o.mu+' kali')}${row('Penilaian',o.as?`${o.as} kali · purata ${o.sk}/5`:'Tiada minggu ini')}${row('Kesalahan tajwid baharu',o.er)}${row('Kesalahan belum dibaiki (keseluruhan)',o.oe)}${row('Surah perlu diulang kaji',o.due)}</div>
-  ${o.nt?`<div style="background:#fff8e1;border-radius:16px;padding:16px;margin-top:14px"><b>Catatan guru</b><div style="margin-top:6px;white-space:pre-wrap">${esc(o.nt)}</div></div>`:''}
-  <div style="background:#fff;border-radius:16px;padding:16px;margin-top:14px"><div style="font-weight:700;margin-bottom:8px">Status setiap surah</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px">${S.map(chip).join('')}</div>
-  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:12px">${STATUS.map(k=>`<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${k.c}"></i> ${esc(k.l)}</span>`).join('')}</div></div>
-  <p style="text-align:center;color:#5d6d66;font-size:12px;margin-top:16px">Laporan ini dikemas kini oleh guru setiap minggu. Minta pautan baharu daripada guru untuk laporan terkini.</p></div>`;
+  document.body.style.cssText='margin:0;background:#faf6ec';
+  document.body.innerHTML=css+`<div class="pv">
+  <div style="background:#0f6b4f;color:#fff;border-radius:16px;padding:18px"><div style="opacity:.8;font-size:13px">Laporan Hafazan Juzuk 30</div><div style="font-size:24px;font-weight:700;margin:4px 0">${esc(o.n||'Murid')}</div><div style="opacity:.85;font-size:13px">Dikemas kini ${fmtD(o.g)}</div></div>
+  <div class="pc"><div style="display:flex;align-items:center;gap:12px"><div style="font-size:34px;font-weight:700;color:#0f6b4f">${o.pc}%</div><div style="flex:1"><div style="background:#ebe4d2;border-radius:99px;height:12px"><div style="width:${Math.min(100,o.pc)}%;height:100%;border-radius:99px;background:#0f6b4f"></div></div><div style="font-size:13px;color:#5d6d66;margin-top:4px">pencapaian Juzuk 30</div></div></div>
+  <div style="display:flex;margin-top:14px;border-top:1px solid #f0e9d9;padding-top:12px">${stat(o.dh+'/'+S.length,'Surah dihafal')}${stat(o.sd,'Sedang dihafal')}${stat(o.oe,'Salah belum dibaiki')}</div></div>
+  <div class="pc"><b>Minggu ini</b> <span style="color:#8a948f;font-size:12px">(${fmtD(o.a)} – ${fmtD(o.b)})</span><div style="display:flex;margin-top:10px">${stat(o.hr+'/7','Hari menghafal')}${stat(o.ay,'Ayat baharu')}${stat(o.mu,'Murajaah')}</div></div>
+  ${o.nt?`<div class="pc" style="background:#fff8e1"><b>Catatan guru</b><div style="margin-top:6px;white-space:pre-wrap">${esc(o.nt)}</div></div>`:''}
+  <div class="pc" style="padding:8px 16px"><div style="font-weight:700;padding:8px 0">Senarai surah <span style="font-weight:400;color:#8a948f;font-size:12px">· tekan nama surah untuk lihat butiran</span></div>${row}</div>
+  <p style="text-align:center;color:#5d6d66;font-size:12px;margin:16px 0">Dikemas kini oleh guru. Minta pautan baharu untuk laporan terkini.</p></div>`;
 }
 
 /* ---------- ringkasan mingguan ---------- */

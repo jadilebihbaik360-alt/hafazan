@@ -470,6 +470,34 @@ const ui={dash:{period:'w'},f:{surah:{q:'',st:'',sort:'no'},tajwid:{q:'',surah:'
    HALAMAN
    ============================================================ */
 
+
+/* ---------- pautan untuk ibu bapa (tanpa log masuk; data dalam pautan) ---------- */
+const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/')))));
+function snapData(off,note){
+  const end=addDays(new Date(),off*7),a=ymd(addDays(end,-6)),b=ymd(end),inR=d=>d>=a&&d<=b;
+  const ds=DB.daily.filter(d=>inR(d.tarikh)),ev=reviewEvents().filter(e=>inR(e.date)),as=DB.assess.filter(x=>inR(x.tarikh)),er=DB.errors.filter(e=>inR(e.tarikh)),c=counts();
+  return {n:DB.settings.nama||'',g:today(),a,b,hr:new Set(ds.map(d=>d.tarikh)).size,ay:ds.reduce((x,d)=>x+(d.ayatBaharu||0),0),mn:ds.reduce((x,d)=>x+(d.minit||0),0),mu:ev.length,
+    as:as.length,sk:as.length?+avg(as.map(sMean)).toFixed(1):null,er:er.length,oe:openErrs().length,pc:+overallPct().toFixed(1),dh:c.dihafal,sd:c.sedang,due:dueList().length,nt:note||'',
+    st:S.map(x=>STATUS.findIndex(y=>y.k===st(x.no))).join('')};
+}
+const parentUrl=(off,note)=>location.href.split('#')[0]+'#lihat='+b64e(snapData(off,note));
+function showParent(t){
+  let o;try{o=b64d(t)}catch(e){document.body.innerHTML='<div style="padding:30px;font-family:sans-serif">Pautan tidak sah atau tidak lengkap. Minta guru hantar pautan baharu.</div>';return}
+  const chip=(x,i)=>{const k=STATUS[+o.st[i]]||STATUS[0];return `<div style="background:${k.c};color:#fff;border-radius:8px;padding:6px 8px;font-size:12px"><b>${x.no}</b> ${esc(x.name)}</div>`};
+  const row=(l,v)=>`<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #f0e9d9"><span>${l}</span><b>${v}</b></div>`;
+  document.title='Laporan Hafazan '+o.n;
+  document.body.innerHTML=`<div style="max-width:680px;margin:0 auto;padding:16px;font-family:-apple-system,system-ui,sans-serif;color:#1d2b26;background:#faf6ec;min-height:100vh">
+  <div style="background:#0f6b4f;color:#fff;border-radius:16px;padding:18px"><div style="opacity:.8;font-size:13px">Laporan Hafazan Juzuk 30</div><div style="font-size:24px;font-weight:700;margin:4px 0">${esc(o.n||'Murid')}</div><div style="opacity:.85;font-size:13px">${fmtD(o.a)} – ${fmtD(o.b)} · dikemas kini ${fmtD(o.g)}</div></div>
+  <div style="background:#fff;border-radius:16px;padding:16px;margin-top:14px"><div style="font-weight:700;margin-bottom:8px">Pencapaian keseluruhan</div><div style="background:#ebe4d2;border-radius:99px;height:14px"><div style="width:${Math.min(100,o.pc)}%;height:100%;border-radius:99px;background:#0f6b4f"></div></div>
+  <div style="margin-top:6px"><b style="font-size:22px">${o.pc}%</b> &nbsp;${o.dh} daripada ${S.length} surah dihafal · ${o.sd} sedang dihafal</div></div>
+  <div style="background:#fff;border-radius:16px;padding:6px 16px;margin-top:14px"><div style="font-weight:700;padding:10px 0 2px">Minggu ini</div>${row('Hari menghafal',o.hr+' / 7'+(o.mn?` (${o.mn} minit)`:''))}${row('Ayat baharu dihafal',o.ay)}${row('Murajaah (ulang kaji)',o.mu+' kali')}${row('Penilaian',o.as?`${o.as} kali · purata ${o.sk}/5`:'Tiada minggu ini')}${row('Kesalahan tajwid baharu',o.er)}${row('Kesalahan belum dibaiki (keseluruhan)',o.oe)}${row('Surah perlu diulang kaji',o.due)}</div>
+  ${o.nt?`<div style="background:#fff8e1;border-radius:16px;padding:16px;margin-top:14px"><b>Catatan guru</b><div style="margin-top:6px;white-space:pre-wrap">${esc(o.nt)}</div></div>`:''}
+  <div style="background:#fff;border-radius:16px;padding:16px;margin-top:14px"><div style="font-weight:700;margin-bottom:8px">Status setiap surah</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px">${S.map(chip).join('')}</div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:12px">${STATUS.map(k=>`<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${k.c}"></i> ${esc(k.l)}</span>`).join('')}</div></div>
+  <p style="text-align:center;color:#5d6d66;font-size:12px;margin-top:16px">Laporan ini dikemas kini oleh guru setiap minggu. Minta pautan baharu daripada guru untuk laporan terkini.</p></div>`;
+}
+
 /* ---------- ringkasan mingguan ---------- */
 function weekText(off,note){
   const end=addDays(new Date(),off*7),a=ymd(addDays(end,-6)),b=ymd(end),inR=d=>d>=a&&d<=b;
@@ -489,8 +517,8 @@ function pgMingguan(){
   return `<div class="card"><div class="row noprint" style="margin-bottom:10px"><button class="btn sm" data-act="wk" data-n="-1">‹ Minggu lepas</button><span class="sp" style="text-align:center"><b>${ui.wk===0?'7 hari terakhir':'Minggu '+(-ui.wk)+' lalu'}</b></span><button class="btn sm" data-act="wk" data-n="1" ${ui.wk>=0?'disabled':''}>Seterusnya ›</button></div>
   <div class="fld"><label for="wkNote">Catatan guru (pilihan)</label><textarea class="inp" id="wkNote" rows="2" placeholder="Cth: Alhamdulillah, lancar. Mohon ulang surah An-Naba' di rumah.">${esc(ui.wkNote)}</textarea></div>
   <div class="fld" style="margin-top:10px"><label for="wkTxt">Teks untuk ibu bapa</label><textarea class="inp" id="wkTxt" rows="14" style="font-family:inherit">${esc(weekText(ui.wk,ui.wkNote))}</textarea></div>
-  <div class="row" style="margin-top:12px"><button class="btn pri" data-act="wkwa">Hantar melalui WhatsApp</button><button class="btn" data-act="wkcopy">Salin teks</button></div>
-  <p class="sub">Pilih murid di bahagian atas untuk menukar murid. Tekan "Hantar melalui WhatsApp", pilih nama ibu bapa, dan tekan hantar.</p></div>`;
+  <div class="row" style="margin-top:12px"><button class="btn pri" data-act="wklink">Hantar pautan laporan (WhatsApp)</button><button class="btn" data-act="wklinkcopy">Salin pautan</button></div><div class="row" style="margin-top:8px"><button class="btn" data-act="wkwa">Hantar teks sahaja</button><button class="btn" data-act="wkcopy">Salin teks</button></div>
+  <p class="sub"><b>Pautan laporan:</b> ibu bapa tekan sahaja untuk lihat laporan anak (tanpa log masuk). Pautan menunjukkan keadaan pada hari ia dijana, jadi hantar pautan baharu setiap minggu. Sesiapa yang ada pautan boleh melihatnya, jadi hantar kepada ibu bapa murid itu sahaja. Pilih murid di bahagian atas dahulu.</p></div>`;
 }
 
 const PAGES={
@@ -763,6 +791,7 @@ function doRestore(text){
    ============================================================ */
 function route(){const h=location.hash.slice(1)||'dashboard',m=h.match(/^surah-(\d+)$/);if(m&&byNo(m[1]))return{p:'detail',no:+m[1]};return PAGES[h]?{p:h}:{p:'dashboard'}}
 function render(keep){
+  if(window.PARENT)return;
   const r=route(),y=window.scrollY;
   $('#view').innerHTML=r.p==='detail'?pgDetail(r.no):PAGES[r.p].fn();
   const title=r.p==='detail'?byNo(r.no).name:PAGES[r.p].t;$('#pgTitle').textContent=title;document.title=title+' · Hafazan Juzuk 30';
@@ -780,6 +809,8 @@ function refreshList(){const w=$('#listwrap');if(!w)return render(true);const p=
    ============================================================ */
 const ACT={
  wk(el){ui.wkNote=($('#wkNote')||{}).value||'';ui.wk=Math.min(0,ui.wk+ +el.dataset.n);render(true)},
+ wklink(){const n=DB.settings.nama||'anak anda';location.href='https://wa.me/?text='+encodeURIComponent('Assalamualaikum. Laporan hafazan mingguan '+n+':\n'+parentUrl(ui.wk,ui.wkNote))},
+ wklinkcopy(){const t=parentUrl(ui.wk,ui.wkNote),done=()=>toast('Pautan disalin'),fb=()=>{prompt('Salin pautan ini:',t)};(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).then(done,fb):fb())},
  wkwa(){const t=$('#wkTxt').value;location.href='https://wa.me/?text='+encodeURIComponent(t)},
  wkcopy(){const t=$('#wkTxt').value,done=()=>toast('Teks disalin. Tampal dalam WhatsApp.'),fb=()=>{$('#wkTxt').select();try{document.execCommand('copy');done()}catch(e){toast('Tekan lama pada teks dan pilih Salin',true)}};(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).then(done,fb):fb())},
  menu(){document.body.classList.toggle('open')},
@@ -825,9 +856,9 @@ window.addEventListener('hashchange',()=>{closeModal();render()});
    ============================================================ */
 document.addEventListener('input',e=>{if(e.target.id==='wkNote'){ui.wkNote=e.target.value;$('#wkTxt').value=weekText(ui.wk,ui.wkNote)}});
 document.addEventListener('change',e=>{if(e.target.id==='profSel'){if(e.target.value==='__new'){const n=(prompt('Nama murid baharu:')||'').trim();if(!n){render(true);return}const id=Date.now().toString(36);PR.list.push({id,name:n});PR.cur=id}else PR.cur=e.target.value;savePR();location.hash='';location.reload()}});
-load();{const p=PR.list.find(x=>x.id===PR.cur);if(!DB.settings.nama&&p&&p.name)DB.settings.nama=p.name}
+if(/^#lihat=/.test(location.hash)){window.PARENT=true;showParent(location.hash.slice(7))}else{load();{const p=PR.list.find(x=>x.id===PR.cur);if(!DB.settings.nama&&p&&p.name)DB.settings.nama=p.name}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-render();
+render();}
 </script>
 
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script></body>

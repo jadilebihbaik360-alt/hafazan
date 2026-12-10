@@ -168,7 +168,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
   <div class="main">
     <header class="top">
       <button class="btn sm" id="menuBtn" data-act="menu" aria-label="Menu">☰</button>
-      <h1 id="pgTitle">Dashboard</h1>
+      <h1 id="pgTitle">Dashboard</h1><select id="profSel" class="inp" aria-label="Pilih murid" style="max-width:190px;margin-left:auto"></select>
       <span class="date" id="todayLbl"></span>
     </header>
     <main id="view"></main>
@@ -252,7 +252,10 @@ const ico=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="n
 /* ============================================================
    STORAGE (localStorage; data kekal selepas refresh / tutup pelayar)
    ============================================================ */
-const KEY='hafazan-juzuk30:v1';
+let PR;try{PR=JSON.parse(localStorage.getItem('hafazan-juzuk30:profiles'))}catch(e){}
+if(!PR||!Array.isArray(PR.list)||!PR.list.some(x=>x.id===PR.cur))PR={list:[{id:'v1',name:''}],cur:'v1'};
+const savePR=()=>{try{localStorage.setItem('hafazan-juzuk30:profiles',JSON.stringify(PR))}catch(e){}};
+const KEY=PR.cur==='v1'?'hafazan-juzuk30:v1':'hafazan-juzuk30:p-'+PR.cur;
 let DB, memOnly=false;
 const blank=()=>({v:1,settings:{nama:'',ambang:14,lastBackup:null},status:{},errors:[],assess:[],murajaah:[],daily:[],history:[]});
 function normalize(o){const b=blank();if(!o||typeof o!=='object')return b;
@@ -466,9 +469,33 @@ const ui={dash:{period:'w'},f:{surah:{q:'',st:'',sort:'no'},tajwid:{q:'',surah:'
 /* ============================================================
    HALAMAN
    ============================================================ */
+
+/* ---------- ringkasan mingguan ---------- */
+function weekText(off,note){
+  const end=addDays(new Date(),off*7),a=ymd(addDays(end,-6)),b=ymd(end),inR=d=>d>=a&&d<=b;
+  const ds=DB.daily.filter(d=>inR(d.tarikh)),ev=reviewEvents().filter(e=>inR(e.date)),as=DB.assess.filter(x=>inR(x.tarikh)),er=DB.errors.filter(e=>inR(e.tarikh)),c=counts();
+  const ay=ds.reduce((x,d)=>x+(d.ayatBaharu||0),0),mn=ds.reduce((x,d)=>x+(d.minit||0),0),hr=new Set(ds.map(d=>d.tarikh)).size;
+  const nm=s=>byNo(s).name,sur=[...new Set(ds.filter(d=>d.surah).map(d=>nm(d.surah)))],mu=[...new Set(ev.map(e=>nm(e.surah)))];
+  const L=[`*Laporan Mingguan Hafazan Juzuk 30*`,DB.settings.nama?`Murid: ${DB.settings.nama}`:'',`Tempoh: ${fmtD(a)} – ${fmtD(b)}`,'',
+   `📖 Hari menghafal: ${hr}/7${mn?` (${mn} minit)`:''}`,`✨ Ayat baharu: ${ay}${sur.length?` (${sur.join(', ')})`:''}`,`🔁 Murajaah: ${ev.length} kali${mu.length?` (${mu.slice(0,6).join(', ')})`:''}`,
+   as.length?`⭐ Penilaian: ${as.length} kali, purata ${avg(as.map(sMean)).toFixed(1)}/5`:'⭐ Penilaian: tiada minggu ini',
+   `⚠️ Kesalahan tajwid baharu: ${er.length} (belum dibaiki keseluruhan: ${openErrs().length})`,'',
+   `📊 Keseluruhan: ${c.dihafal}/${S.length} surah dihafal (${overallPct().toFixed(1)}%), ${c.sedang} sedang dihafal`,`🔔 Surah perlu murajaah: ${dueList().length}`];
+  if(note)L.push('','📝 Catatan guru: '+note);
+  return L.filter((x,i)=>x!==''||L[i-1]!=='').join('\n');
+}
+ui.wk=0;ui.wkNote='';
+function pgMingguan(){
+  return `<div class="card"><div class="row noprint" style="margin-bottom:10px"><button class="btn sm" data-act="wk" data-n="-1">‹ Minggu lepas</button><span class="sp" style="text-align:center"><b>${ui.wk===0?'7 hari terakhir':'Minggu '+(-ui.wk)+' lalu'}</b></span><button class="btn sm" data-act="wk" data-n="1" ${ui.wk>=0?'disabled':''}>Seterusnya ›</button></div>
+  <div class="fld"><label for="wkNote">Catatan guru (pilihan)</label><textarea class="inp" id="wkNote" rows="2" placeholder="Cth: Alhamdulillah, lancar. Mohon ulang surah An-Naba' di rumah.">${esc(ui.wkNote)}</textarea></div>
+  <div class="fld" style="margin-top:10px"><label for="wkTxt">Teks untuk ibu bapa</label><textarea class="inp" id="wkTxt" rows="14" style="font-family:inherit">${esc(weekText(ui.wk,ui.wkNote))}</textarea></div>
+  <div class="row" style="margin-top:12px"><button class="btn pri" data-act="wkwa">Hantar melalui WhatsApp</button><button class="btn" data-act="wkcopy">Salin teks</button></div>
+  <p class="sub">Pilih murid di bahagian atas untuk menukar murid. Tekan "Hantar melalui WhatsApp", pilih nama ibu bapa, dan tekan hantar.</p></div>`;
+}
+
 const PAGES={
  dashboard:{t:'Dashboard',i:'home',fn:pgDash},surah:{t:'Senarai Surah',i:'book',fn:pgSurah},tajwid:{t:'Kesalahan Tajwid',i:'alert',fn:pgTajwid},
- penilaian:{t:'Penilaian Hafazan',i:'star',fn:pgPenilaian},murajaah:{t:'Murajaah',i:'repeat',fn:pgMurajaah},harian:{t:'Rekod Harian',i:'cal',fn:pgHarian},
+ penilaian:{t:'Penilaian Hafazan',i:'star',fn:pgPenilaian},murajaah:{t:'Murajaah',i:'repeat',fn:pgMurajaah},harian:{t:'Rekod Harian',i:'cal',fn:pgHarian},mingguan:{t:'Ringkasan Mingguan',i:'star',fn:pgMingguan},
  laporan:{t:'Analisis & Laporan',i:'chart',fn:pgLaporan},tetapan:{t:'Tetapan & Sandaran',i:'gear',fn:pgTetapan}};
 
 function pgDash(){
@@ -743,6 +770,7 @@ function render(keep){
   $('#nav').innerHTML=Object.entries(PAGES).map(([k,v])=>`<a href="#${k}" class="${(r.p===k||(k==='surah'&&r.p==='detail'))?'on':''}">${ico(v.i,19)}<span>${v.t}</span>${k==='murajaah'&&due?`<span class="bdg">${due}</span>`:''}</a>`).join('');
   $('#sideFoot').textContent=memOnly?'⚠ Storan tidak aktif':'Data disimpan dalam pelayar ini';
   $('#todayLbl').textContent=fmtD(today());
+  $('#profSel').innerHTML=PR.list.map((p,i)=>`<option value="${p.id}" ${p.id===PR.cur?'selected':''}>${esc(p.name||(DB.settings.nama&&p.id===PR.cur?DB.settings.nama:'Murid '+(i+1)))}</option>`).join('')+'<option value="__new">+ Tambah murid…</option>';
   window.scrollTo(0,keep?y:0);
 }
 function refreshList(){const w=$('#listwrap');if(!w)return render(true);const p=route().p;w.innerHTML=({surah:listSurah,tajwid:listTajwid,harian:listHarian})[p]();}
@@ -751,6 +779,9 @@ function refreshList(){const w=$('#listwrap');if(!w)return render(true);const p=
    EVENT
    ============================================================ */
 const ACT={
+ wk(el){ui.wkNote=($('#wkNote')||{}).value||'';ui.wk=Math.min(0,ui.wk+ +el.dataset.n);render(true)},
+ wkwa(){const t=$('#wkTxt').value;location.href='https://wa.me/?text='+encodeURIComponent(t)},
+ wkcopy(){const t=$('#wkTxt').value,done=()=>toast('Teks disalin. Tampal dalam WhatsApp.'),fb=()=>{$('#wkTxt').select();try{document.execCommand('copy');done()}catch(e){toast('Tekan lama pada teks dan pilih Salin',true)}};(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).then(done,fb):fb())},
  menu(){document.body.classList.toggle('open')},
  close(){closeModal()},
  modalbg(el,e){if(e.target===el)closeModal()},
@@ -767,7 +798,7 @@ const ACT={
  day(el){ui.cal.sel=el.dataset.d;render(true)},
  calnav(el){const n=+el.dataset.n;if(n===0){const d=new Date();ui.cal={y:d.getFullYear(),m:d.getMonth(),sel:today()}}else{let m=ui.cal.m+n,y=ui.cal.y;if(m<0){m=11;y--}if(m>11){m=0;y++}ui.cal.m=m;ui.cal.y=y}render(true)},
  more(el){ui.limit[el.dataset.k]+=30;render(true)},
- savesettings(){const a=Math.max(1,Math.min(365,+$('#sAmb').value||14));DB.settings.nama=$('#sNama').value.trim();DB.settings.ambang=a;log('Sistem','Ubah','Tetapan dikemas kini');save();render(true);toast('Tetapan disimpan')},
+ savesettings(){const a=Math.max(1,Math.min(365,+$('#sAmb').value||14));DB.settings.nama=$('#sNama').value.trim();{const p=PR.list.find(x=>x.id===PR.cur);if(p){p.name=DB.settings.nama;savePR()}}DB.settings.ambang=a;log('Sistem','Ubah','Tetapan dikemas kini');save();render(true);toast('Tetapan disimpan')},
  'bk-dl'(){const d=new Date();downloadBlob(`hafazan-juzuk30-sandaran-${ymd(d)}.json`,new Blob([exportJSON()],{type:'application/json'}));markBackup();render(true);toast('Sandaran dimuat turun. Semak folder Muat Turun anda.')},
  'bk-copy'(){const t=exportJSON(),done=()=>{markBackup();render(true);toast('Sandaran disalin ke papan klip')};
    const fb=()=>openForm({title:'Salin teks sandaran',fields:[{k:'t',label:'Teks sandaran (Pilih semua & salin, simpan dalam fail .json)',type:'textarea',full:1}],values:{t},submit:'Selesai',onSave:()=>{markBackup();render(true)}});
@@ -792,7 +823,9 @@ window.addEventListener('hashchange',()=>{closeModal();render()});
 /* ============================================================
    MULA
    ============================================================ */
-load();
+document.addEventListener('input',e=>{if(e.target.id==='wkNote'){ui.wkNote=e.target.value;$('#wkTxt').value=weekText(ui.wk,ui.wkNote)}});
+document.addEventListener('change',e=>{if(e.target.id==='profSel'){if(e.target.value==='__new'){const n=(prompt('Nama murid baharu:')||'').trim();if(!n){render(true);return}const id=Date.now().toString(36);PR.list.push({id,name:n});PR.cur=id}else PR.cur=e.target.value;savePR();location.hash='';location.reload()}});
+load();{const p=PR.list.find(x=>x.id===PR.cur);if(!DB.settings.nama&&p&&p.name)DB.settings.nama=p.name}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 render();
 </script>
